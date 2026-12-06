@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T20:38:12Z",
+  "updatedAt": "2026-12-06T22:40:58Z",
   "trivia": [
     {
       "name": "arazez",
@@ -45,17 +45,17 @@
   "chess": [
     {
       "name": "arazez",
-      "rating": 895,
-      "won": 18,
+      "rating": 907,
+      "won": 19,
       "drawn": 1,
       "lost": 7
     },
     {
       "name": "t.u.r.k.s",
-      "rating": 816,
+      "rating": 804,
       "won": 1,
       "drawn": 0,
-      "lost": 0
+      "lost": 1
     },
     {
       "name": "smokey",
