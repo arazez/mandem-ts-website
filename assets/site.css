@@ -781,6 +781,19 @@ table.data td.name { overflow-wrap: anywhere; min-width: 7em; }
 
 .twitch-link:hover { background: #a970ff; }
 
+.chess-link {
+  display: inline-block;
+  background: #ff7a1a;
+  color: #0e0f12;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+}
+
+.chess-link:hover { background: #ff8f3d; }
+
 /* Someone is live (assets/live-alert.js): red "recording" dot on the navbar
    and a slim strip under it */
 .rec-dot {
@@ -844,6 +857,9 @@ table.data td.name { overflow-wrap: anywhere; min-width: 7em; }
 }
 
 .live-alert-cta:hover { background: #a970ff; }
+
+.live-alert-cta.chess { background: #ff7a1a; color: #0e0f12; }
+.live-alert-cta.chess:hover { background: #ff8f3d; }
 
 .live-alert-close {
   margin-left: auto;

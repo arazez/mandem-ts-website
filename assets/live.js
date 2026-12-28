@@ -1,6 +1,6 @@
 // Live now page: everyone in live.json (the bot only lists people who opted
-// in with !twitch show).
-import { loadLive } from "./data.js";
+// in with !twitch show), and the chess games being played, kept up to date.
+import { loadLive, watchChess } from "./data.js";
 import { el, link, fill, loadFailed, comingSoon, notice } from "./ui.js";
 import { formatUkMoment } from "./time.js";
 
@@ -16,6 +16,31 @@ function card(s, now) {
   return el("li", "live-card", name, since, watch);
 }
 
+const chessList = document.getElementById("chessList");
+
+function chessCard(g, now) {
+  const players = el("span", "live-name", el("span", "live-dot"), g.white + " vs " + g.black);
+  const clock = g.minutes
+    ? g.minutes + (g.minutes === 1 ? " minute" : " minutes") + " each" + (g.increment ? " + " + g.increment + "s a move" : "")
+    : null;
+  const since = g.since ? "started " + formatUkMoment(g.since, now) : null;
+  return el("li", "live-card", players,
+    el("span", "live-since", g.white + " has white", el("br"), [clock, since].filter(Boolean).join(", ")),
+    // The id is checked in data.js.
+    link("https://lichess.org/game/" + g.id, "chess-link", "Click to watch"));
+}
+
+watchChess((res) => {
+  if (res.status !== "ok") {
+    fill(chessList, notice("Couldn't check for chess games", "This page tries again every minute."));
+    return;
+  }
+  const now = new Date();
+  fill(chessList, res.data.length
+    ? el("ul", "live-list", ...res.data.map((g) => chessCard(g, now)))
+    : notice("No chess games right now", "Start one in TeamSpeak: send the bot !chess and someone's name."));
+});
+
 try {
   const res = await loadLive();
   if (res.status === "missing") {
@@ -27,7 +52,7 @@ try {
     const live = res.data.live;
     fill(list, live.length
       ? el("ul", "live-list", ...live.map((s) => card(s, now)))
-      : notice("Nobody's live right now", "Check back later, or hop on the server and say hi."));
+      : notice("Nobody's streaming right now", "Check back later, or hop on the server and say hi."));
     if (res.data.updatedAt) {
       document.getElementById("liveUpdated").textContent = "Updated " + formatUkMoment(res.data.updatedAt, now) + ".";
     }

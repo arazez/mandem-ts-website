@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Live now | Mandem Server</title>
-<meta name="description" content="Mandem Server regulars streaming on Twitch right now.">
+<meta name="description" content="Mandem Server regulars streaming on Twitch or playing chess right now.">
 <meta property="og:title" content="Live now | Mandem Server">
-<meta property="og:description" content="Mandem Server regulars streaming on Twitch right now.">
+<meta property="og:description" content="Mandem Server regulars streaming on Twitch or playing chess right now.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mandem.arazez.com/live">
 <meta property="og:site_name" content="Mandem Server">
@@ -30,22 +30,28 @@
 
 <div class="wrap page-head">
   <h1>Live now</h1>
-  <p class="lead">Server regulars streaming on Twitch right now.</p>
+  <p class="lead">Who's streaming on Twitch or playing chess right now.</p>
 </div>
 
 <main class="wrap page">
-  <section>
+  <section aria-labelledby="streams-heading">
+    <h2 id="streams-heading">Streaming on Twitch</h2>
     <div id="liveList"><p class="muted">Loading…</p></div>
     <p class="updated-note" id="liveUpdated"></p>
   </section>
 
+  <section aria-labelledby="chess-heading">
+    <h2 id="chess-heading">Playing chess</h2>
+    <div id="chessList"><p class="muted">Loading…</p></div>
+  </section>
+
   <section aria-labelledby="listed-heading">
-    <h2 id="listed-heading">Want to be listed?</h2>
+    <h2 id="listed-heading">Want your stream listed?</h2>
     <div class="card">
-      <p>Only people who ask are shown here. In TeamSpeak, send the bot
+      <p>Only streamers who ask are shown here. In TeamSpeak, send the bot
         <code class="cmd">!twitch link &lt;your channel&gt;</code>, wait for an admin to approve it, then send
         <code class="cmd">!twitch show</code>. <code class="cmd">!twitch hide</code> takes you off again.</p>
-      <p class="small muted">It can take 15 minutes or so for changes to show up here.</p>
+      <p class="small muted">It can take 15 minutes or so for streams to show up here. Chess games show up within about a minute of both players joining.</p>
     </div>
   </section>
 </main>

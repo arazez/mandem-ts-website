@@ -6,7 +6,8 @@ Labels: HARD = must hold or the bot breaks. PROPOSED = bot side not built yet; d
 ## How they connect
 - One way, through JSON files in this repo. The bot (on a seedbox, no public address) reads and commits them via the GitHub API with a fine-grained token (this repo only, Contents read/write). The site only reads.
 - The bot reads on start, every 5 minutes and before each change; it sends small edits with the file's sha, re-reads on conflict, commits only real changes, and never edits pages.
-- HARD: no endpoints, forms, APIs, serverless functions, webhooks, or GitHub Actions that write data files. A read-only validation Action is fine.
+- One exception (owner's ruling, 2026-12-28): chess games being played, below. The game pages (uno, trivia) also talk to the bot directly.
+- HARD: otherwise no endpoints, forms, APIs, serverless functions, webhooks, or GitHub Actions that write data files. A read-only validation Action is fine.
 - Rejected: serving data from the seedbox (needs a public port); a Cloudflare Worker (another service to run).
 - The bot doesn't commit yet. Until it does, the owner copies perks.json and donations.json by hand.
 
@@ -48,6 +49,12 @@ HARD for all:
 - Holds only streamers who opted in (!twitch show); the site shows everyone in it, except anyone whose `since` is over 12 hours ago (owner's ruling: a stopgap in case the bot stops mid-stream).
 - Link to https://twitch.tv/<twitch> only if the login is letters, digits and underscores; otherwise show the name unlinked.
 - Empty list = nobody live; say so in a friendly way.
+
+### Chess games being played (asked of the bot, not a file)
+- GET https://breakfastchief.baron.usbx.me/uno/api/live → { chess: [{ id, white, black, minutes, increment, since }] }. Public, read-only, no token. The bot answers only https://mandem.arazez.com. A file would be about 15 minutes behind.
+- Only games both players have joined: a click before that would take a seat. Left out while either player is locked in a channel.
+- Link to https://lichess.org/game/<id> only if the id is exactly 8 letters and digits.
+- If the bot can't be reached, the strip shows no games; Live now says it couldn't check.
 
 ## Names (perks keys, donor names)
 Matched ignoring case; 1–40 characters; no control characters; no leading or trailing spaces; never `__proto__`, `constructor`, `prototype`. Two names differing only in case make the bot reject the file.

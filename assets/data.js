@@ -139,7 +139,7 @@ function demoLive() {
     { name: "AnotherUser", twitch: "anotheruser", since },
     { name: "ThirdUser", twitch: "thirduser", since }
   ];
-  return { updatedAt: since, live: queryParam("demo") === "live1" ? all.slice(0, 1) : all };
+  return { updatedAt: since, live: queryParam("demo") !== "live" ? all.slice(0, 1) : all };
 }
 
 function cleanLive(l) {
@@ -155,10 +155,65 @@ function cleanLive(l) {
   };
 }
 
+// Chess games being played: asked of the bot itself, not a file here, which
+// would be about 15 minutes behind (owner's ruling; see docs/SITE-DATA.md).
+// → [{ id, white, black, minutes, increment, since }], longest going first.
+// ?demo=chess (local only) shows two made-up games, ?demo=chess1 one, and
+// ?demo=both one game and one streamer;
+// ?liveapi=<address> asks a bot running locally.
+const LIVE_API = queryParam("liveapi") || "https://breakfastchief.baron.usbx.me/uno/api/live";
+const CHESS_REFRESH_MS = 60 * 1000;
+
+function demoChess() {
+  const since = new Date(Date.now() - 6 * 60000).toISOString();
+  const all = [
+    { id: "abcd1234", white: "ExampleUser", black: "AnotherUser", minutes: 10, increment: 0, since },
+    { id: "efgh5678", white: "ThirdUser", black: "FourthUser", minutes: 1, increment: 1, since }
+  ];
+  return { chess: queryParam("demo") !== "chess" ? all.slice(0, 1) : all };
+}
+
+function cleanChess(l) {
+  if (!Array.isArray(l.chess)) return null;
+  return l.chess
+    // The id goes into a link, so it must be exactly a Lichess game id.
+    .filter((g) => isObj(g) && isName(g.white) && isName(g.black) && typeof g.id === "string" && /^[A-Za-z0-9]{8}$/.test(g.id))
+    .map((g) => ({
+      id: g.id, white: g.white, black: g.black, minutes: count(g.minutes), increment: count(g.increment), since: parseUtc(g.since)
+    }));
+}
+
+async function loadChess() {
+  if (/^(chess1?|both)$/.test(queryParam("demo") || "")) return { status: "ok", data: cleanChess(demoChess()) };
+  return load(LIVE_API, cleanChess);
+}
+
+// Calls back with the games now, then every minute while the page is being
+// looked at. One set of requests, however many parts of the page ask.
+const chessWatchers = [];
+let chessLatest = null;
+let chessAskedAt = 0;
+
+async function refreshChess() {
+  if (document.hidden || Date.now() - chessAskedAt < CHESS_REFRESH_MS - 1000) return;
+  chessAskedAt = Date.now();
+  chessLatest = await loadChess();
+  chessWatchers.forEach((w) => w(chessLatest));
+}
+
+export function watchChess(callback) {
+  chessWatchers.push(callback);
+  if (chessLatest) callback(chessLatest);
+  if (chessWatchers.length > 1) return;
+  refreshChess();
+  setInterval(refreshChess, CHESS_REFRESH_MS);
+  document.addEventListener("visibilitychange", refreshChess);
+}
+
 let livePromise = null;
 export function loadLive() {
   if (!livePromise) {
-    livePromise = /^live1?$/.test(queryParam("demo") || "")
+    livePromise = /^(live1?|both)$/.test(queryParam("demo") || "")
       ? Promise.resolve({ status: "ok", data: cleanLive(demoLive()) })
       : load("live.json", cleanLive);
   }

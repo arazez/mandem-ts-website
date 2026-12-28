@@ -38,7 +38,7 @@
   <aside class="toc" id="toc" aria-label="On this page"></aside>
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md -->
-  <!-- commands-source sha256=909f0892c5c94d8ef05b56ac0e626355f2c958c9c3a79c7209a89ae4aed34472 -->
+  <!-- commands-source sha256=7559c1ab4c0bc3813e7da629d0ca5e876421ba96afea70298e2bafc08987cfba -->
   <div id="commands">
 
     <section class="cmd-group">
@@ -106,10 +106,10 @@
           <dd>Removes your link, and takes off [LIVE] straight away if you're streaming.</dd>
 
           <dt><code class="cmd">!twitch show</code></dt>
-          <dd>Lists you on the site's <a href="live">Live now</a> page while you're streaming, with a link to your channel and when you went live. Nobody's listed unless they ask, since the page is public to anyone online. Can take about 10 minutes to catch up after you go live or stop. If you link a different channel afterwards, send <code class="cmd">!twitch show</code> again to reappear on the page.</dd>
+          <dd>Lists you on the site's <a href="live">Live now</a> page while you're streaming, with a link to your channel and when you went live. The bot also says so when you start, in the chat of every lobby with someone else in it, unless it's locked. Nobody's listed or announced unless they ask, since the page is public to anyone online. Can take about 10 minutes to catch up after you go live or stop. If you link a different channel afterwards, send <code class="cmd">!twitch show</code> again to reappear on the page.</dd>
 
           <dt><code class="cmd">!twitch hide</code></dt>
-          <dd>Takes you off the <a href="live">Live now</a> page again. Your [LIVE] tag in TeamSpeak works the same either way.</dd>
+          <dd>Takes you off the <a href="live">Live now</a> page again. The bot also stops telling the lobbies when you start streaming. Your [LIVE] tag in TeamSpeak works the same either way.</dd>
         </dl>
       </div>
     </section>
@@ -233,11 +233,11 @@
       <div class="card">
         <p class="muted">Play chess against someone else on the server, on <a href="https://lichess.org" target="_blank" rel="noopener noreferrer">Lichess</a>, a free chess website with no adverts. The bot sets the game up and sends each of you a link, and you play in your browser on a proper board with clocks. Neither of you needs a Lichess account. You can't play from a locked channel.</p>
         <dl class="cmd-list">
-          <dt><code class="cmd">!chess &lt;name&gt;</code> / <code class="cmd">!chess &lt;name&gt; &lt;minutes&gt;</code></dt>
-          <dd>Challenges someone who's online. Each of you gets 10 minutes on the clock, or put the minutes after the name (1 to 60) for a quicker or longer game. Part of the name is enough. They have 1 minute to answer, or the challenge lapses and you're told. You can only have one challenge waiting at a time.</dd>
+          <dt><code class="cmd">!chess &lt;name&gt;</code> / <code class="cmd">!chess &lt;name&gt; &lt;minutes&gt;</code> / <code class="cmd">!chess &lt;name&gt; &lt;minutes&gt;+&lt;seconds&gt;</code></dt>
+          <dd>Challenges someone who's online. Each of you gets 10 minutes on the clock, or put the minutes after the name (1 to 60) for a quicker or longer game. Add a + and the seconds (0 to 60) to get time back after every move. Part of the name is enough. They have 1 minute to answer, or the challenge lapses and you're told. You can only have one challenge waiting at a time.<br><span class="cmd-example">Example: <code class="cmd">!chess Bob 1+1</code> is bullet: 1 minute each, plus 1 second a move</span></dd>
 
           <dt><code class="cmd">!chess accept</code></dt>
-          <dd>Accepts a challenge sent to you. You each get a link for your colour, and white moves first. If you haven't both opened your links within an hour, the game is off. The first time two people play each other, the bot picks white at random; after that you take turns. When the game ends, the bot tells whichever of you is online and updates your ratings, usually within a minute.</dd>
+          <dd>Accepts a challenge sent to you. You each get a link for your colour, and white moves first. If you haven't both opened your links within an hour, the game is off. The first time two people play each other, the bot picks white at random; after that you take turns. Once you've both joined, the bot posts a link to watch in your channel's chat, if anyone else is there, and the game shows on this site and its <a href="live">Live now</a> page with both your names until it ends (not while either of you is in a locked channel). When the game ends, the bot tells whichever of you is online and updates your ratings, usually within a minute.</dd>
 
           <dt><code class="cmd">!chess decline</code></dt>
           <dd>Turns down a challenge sent to you.</dd>

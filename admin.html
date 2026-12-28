@@ -52,7 +52,7 @@
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md.
        Each command's <dd> starts with a "who" row of role pills; assets/admin.js filters by them. -->
-  <!-- commands-source sha256=909f0892c5c94d8ef05b56ac0e626355f2c958c9c3a79c7209a89ae4aed34472 -->
+  <!-- commands-source sha256=7559c1ab4c0bc3813e7da629d0ca5e876421ba96afea70298e2bafc08987cfba -->
   <div id="commands">
 
     <div class="notice role-empty" hidden>
@@ -265,6 +265,12 @@
         <dl class="cmd-list">
           <dt><code class="cmd">!chess reset &lt;name&gt;</code> / <code class="cmd">!chess reset all</code></dt>
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same as for trivia, for the chess leaderboard. Someone who's reset starts again at 800 with their next game; the people they played keep their ratings.</dd>
+
+          <dt><code class="cmd">!chess void &lt;game&gt;</code></dt>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>For a game Lichess got wrong, such as a false cheating call. The game is its Lichess link, or the 8 letters and digits after lichess.org/game/ in it. A finished game stops counting: both players get back exactly the points it moved. A game still being played stops being followed, so it never counts. Both players are told.</dd>
+
+          <dt><code class="cmd">!chess swap &lt;game&gt;</code></dt>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>For a game Lichess seated the other way round from the bot's links. Check who really had white on the game's Lichess page first. The colours swap and the win moves to whoever really won. A draw's ratings stay. Swapping again undoes it. Both players are told.</dd>
         </dl>
       </div>
     </section>
