@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-10-31",
+  "lastUpdated": "2026-12-28",
   "perks": {
     "hashithefourth": {
       "banner": 5,
@@ -27,8 +27,9 @@
     },
     "faux": {
       "banner": 5,
-      "modal": 5,
-      "mute": true
+      "modal": 4,
+      "mute": true,
+      "modalUntil": "2027-01-04T23:23:31Z"
     },
     "Fizzy": {
       "banner": 2,
