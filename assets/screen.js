@@ -1,4 +1,4 @@
-// Sharing page for screens (!screen). The bot sends each person a private
+// Sharing page for screens (!screenshare). The bot sends each person a private
 // link, mandem.arazez.com/screen#<token>; the token never reaches GitHub.
 // VDO.Ninja's frame does the sharing (vdo.js). This page tells the bot when it
 // really starts, so a link to watch goes in the channel, and when it stops.
@@ -60,7 +60,7 @@ function ended() {
   vdo = null;
   page = null;
   lead.textContent = "Your own page for sharing your screen in TeamSpeak.";
-  fill(root, notice("This link has ended", "Send the bot !screen in TeamSpeak and it'll send you a new one."));
+  fill(root, notice("This link has ended", "Send the bot !screenshare in TeamSpeak and it'll send you a new one."));
 }
 
 // A fresh frame on the bot's next stream, ready to share.

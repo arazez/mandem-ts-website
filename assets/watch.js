@@ -1,4 +1,4 @@
-// Watching someone's shared screen (!screen): mandem.arazez.com/watch#<id>.
+// Watching someone's shared screen (!screenshare): mandem.arazez.com/watch#<id>.
 // The bot says whose it is and which stream; VDO.Ninja's frame shows it
 // (vdo.js). The name is inserted as text, never HTML.
 // Watching starts on a click, because browsers allow sound only after one.
