@@ -31,7 +31,8 @@ const holder = el("div", "vdo-holder");
 const tips = el("ul", "screen-tips muted",
   el("li", null, "Press the green button, then pick a window or your whole screen. Leave this page open while you share."),
   el("li", null, "Anything in what you pick can be seen, messages included. One window is safest."),
-  el("li", null, "Sound only goes with a browser tab, in Chrome or Edge. Your computer's sound would play everyone's voices back to them."),
+  el("li", null, "For sound, use Chrome or Edge and turn on the sound option when you pick a window or tab. Only that app or tab is heard, so don't pick TeamSpeak. The whole screen has no sound, as it would play everyone's voices back to them."),
+  el("li", null, "To show something else, press Switch window or tab. The link stays the same."),
   el("li", null, "Nobody watching can see your IP address, and you can't see theirs."));
 
 async function call(path, body, keepalive = false) {
@@ -81,6 +82,7 @@ function live() {
 function onEvent(action, value, id) {
   if (action === "screen-share-state" && value === true && !sharing) {
     sharing = true;
+    vdo.send({ mandemSharing: true }); // shows the button to swap windows
     say("Starting…");
     report();
     timer = setInterval(report, REPORT_MS);

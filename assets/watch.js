@@ -50,12 +50,53 @@ async function check() {
   } catch { /* the bot is away for a moment: the picture doesn't need it */ }
 }
 
+const saved = (key) => {
+  try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; /* storage blocked */ }
+};
+const save = (key, value) => {
+  try { localStorage.setItem(key, String(value)); } catch { /* not remembered, that's fine */ }
+};
+
+function slider(name, min, value, onInput) {
+  const input = el("input");
+  input.type = "range";
+  input.min = String(min);
+  input.max = "100";
+  input.value = String(value);
+  input.addEventListener("input", () => onInput(Number(input.value)));
+  return { input, label: el("label", "watch-slider", el("span", null, name), input) };
+}
+
+// Volume and mute go to the frame, which plays the sound. The volume and the
+// size are remembered in this browser; mute isn't, so nobody wonders later.
+function soundControls() {
+  let muted = false;
+  const mute = el("button", "btn btn-outline", "Mute");
+  mute.type = "button";
+  const volume = slider("Volume", 1, saved("screenVolume") || 100, (value) => {
+    save("screenVolume", value);
+    muted = false;
+    apply();
+  });
+  function apply() {
+    mute.textContent = muted ? "Unmute" : "Mute";
+    if (vdo) vdo.send({ volume: Number(volume.input.value) / 100, mute: muted });
+  }
+  mute.addEventListener("click", () => {
+    muted = !muted;
+    apply();
+  });
+  return { mute, volume: volume.label, apply };
+}
+
 function watch() {
   const waiting = el("p", "pic-message", "Connecting…");
   waiting.setAttribute("role", "status");
   const wide = el("button", "btn btn-outline", "Full screen");
   wide.type = "button";
+  const sound = soundControls();
   vdo = watchFrame(share.stream, share.nickname, (action, value) => {
+    if (/track-added$/.test(action)) sound.apply();
     if (action === "new-video-track-added") {
       clearTimeout(slow);
       waiting.textContent = "";
@@ -67,7 +108,19 @@ function watch() {
     waiting.textContent = "Still connecting. If nothing shows, refresh the page; it may also be full (10 people at most).";
   }, SLOW_MS);
   timer = setInterval(check, CHECK_MS);
-  fill(root, el("div", "screen-bar", waiting, wide), el("div", "vdo-holder", frame));
+  const player = el("div", "watch-player", el("div", "vdo-holder", frame));
+  const resize = (percent) => {
+    player.style.setProperty("--size", String(percent / 100));
+    player.classList.add("sized");
+  };
+  const size = slider("Size", 30, saved("screenSize") || 100, (value) => {
+    save("screenSize", value);
+    resize(value);
+  });
+  size.label.classList.add("watch-size");
+  fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, size.label, wide)), player);
+  if (saved("screenSize")) resize(saved("screenSize"));
+  else size.input.value = String(Math.round((player.offsetWidth / document.documentElement.clientWidth) * 100));
 }
 
 async function load() {

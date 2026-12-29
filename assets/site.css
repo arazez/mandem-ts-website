@@ -1724,4 +1724,14 @@ code.cmd.copyable:focus-visible {
 .screen-bar .pic-message { margin: 0; text-align: left; }
 .screen-bar .btn { min-width: 0; padding: 0.5rem 1.2rem; font-size: 1rem; }
 .screen-bar .btn[hidden] { display: none; }
+/* The size slider is a share of the browser window's width, so the player can
+   grow past the page's usual column. Phones already use the full width. */
+.watch-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin-left: auto; }
+.watch-slider { display: flex; align-items: center; gap: 0.5rem; color: var(--text-dim); font-size: 0.95rem; }
+.watch-slider input { width: 8rem; accent-color: var(--orange); cursor: pointer; }
+.watch-player.sized { width: calc((100vw - 2.5rem) * var(--size)); margin-left: 50%; transform: translateX(-50%); }
+@media (max-width: 700px) {
+  .watch-size { display: none; }
+  .watch-player.sized { width: auto; margin-left: 0; transform: none; }
+}
 .screen-tips { margin: 1rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
