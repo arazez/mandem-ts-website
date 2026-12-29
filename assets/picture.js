@@ -25,7 +25,8 @@ async function load() {
     if (!res.ok) throw new Error("The bot answered " + res.status);
     const about = await res.json();
     title.textContent = "Picture " + about.number;
-    lead.textContent = "Shared by " + about.nickname + " at " + formatUkMoment(new Date(about.sharedAt)) + ". Click it for full size.";
+    const when = formatUkMoment(new Date(about.sharedAt)); // "14.00", "yesterday, 23.10" or "Sat 3 Oct, 14.00"
+    lead.textContent = "Shared by " + about.nickname + (/^\d/.test(when) ? " at " : ", ") + when + ". Click it for full size.";
     const image = el("img", "picture-full");
     image.alt = "Picture shared by " + about.nickname;
     image.src = PICS + "/file/" + id;

@@ -80,7 +80,7 @@ function upload(blob) {
       else if (request.status === 200 && request.response) resolve(request.response);
       else reject(new Error("The bot couldn't take that picture. Try again in a minute."));
     });
-    request.addEventListener("error", () => reject(new Error("Can't reach the bot. Check your connection and try again.")));
+    request.addEventListener("error", () => reject(Object.assign(new Error("Can't reach the bot. Check your connection and try again."), { offline: true })));
     request.send(blob);
   });
 }
@@ -94,6 +94,7 @@ function add(files) {
 async function sendAll() {
   message = null;
   let shared = 0;
+  let problem = null;
   while (queue.length && token) {
     const file = queue.shift();
     sending = { percent: 0 };
@@ -107,12 +108,15 @@ async function sendAll() {
         page = answer.page;
         if (answer.message) throw new Error(answer.message);
         shared += 1;
-        message = { good: true, text: shared === 1 ? "Posted in your channel." : shared + " pictures posted in your channel." };
       }
     } catch (error) {
-      message = { good: false, text: error.message };
-      queue.length = 0;
+      // One bad picture doesn't stop the rest; no connection does.
+      problem = error.message;
+      if (error.offline) queue.length = 0;
     }
+    const posted = shared === 1 ? "Posted in your channel." : shared + " pictures posted in your channel.";
+    if (problem) message = { good: false, text: shared ? posted + " But not all of them: " + problem : problem };
+    else if (shared) message = { good: true, text: posted };
   }
   sending = null;
   render();

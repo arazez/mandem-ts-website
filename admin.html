@@ -53,7 +53,7 @@
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md.
        Each command's <dd> starts with a "who" row of role pills; assets/admin.js filters by them. -->
-  <!-- commands-source sha256=7ee4ef2c88cd778a393982abbc02bc3437db97e940be856b3f37ee345aa4b7ae -->
+  <!-- commands-source sha256=c0f8cde35ad8c4c34c61ca667a747e6e0301ceecb4bebe03b8051a0c497707bf -->
   <div id="commands">
 
     <div class="notice role-empty" hidden>
@@ -107,7 +107,7 @@
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the total raised, the goal, the thresholds and the donation window.</dd>
 
           <dt><code class="cmd">!site set &lt;setting&gt; &lt;value&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Changes <code>raised</code>, <code>goal</code>, <code>adminMinimum</code>, <code>muteMinimum</code>, <code>maxPerPerson</code> (all in pounds) or <code>closeWhenGoalReached</code> (on or off). Before each new donation window, set <code>raised</code> back down: while it's at the goal, new donations are refused.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Changes <code>raised</code>, <code>goal</code>, <code>adminMinimum</code>, <code>muteMinimum</code>, <code>maxPerPerson</code> (all in pounds) or <code>closeWhenGoalReached</code> (on or off). <code>raised</code> goes back to £0 by itself when a new donation window opens. While it's at the goal, new donations are refused.</dd>
 
           <dt><code class="cmd">!site set window &lt;month&gt; &lt;day&gt; &lt;days&gt;</code></dt>
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Sets when donations open each year, and for how many days.<br><span class="cmd-example">Example: <code class="cmd">!site set window October 1 31</code></span></dd>
