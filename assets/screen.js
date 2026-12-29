@@ -29,9 +29,11 @@ stopButton.addEventListener("click", () => stopped("You've stopped sharing."));
 const bar = el("div", "screen-bar", status, stopButton);
 const holder = el("div", "vdo-holder");
 
-// Whether people can hear it, and a boost for a game that plays quietly.
+// Whether people can hear it, and a boost for a game that plays quietly. The
+// boost is always there, sharing or not (owner's request).
+const IDLE = "Boost sound makes a quiet game louder for people watching. Change it whenever you like, before or while you share.";
 const MAX_BOOST = 100;
-const soundText = el("span");
+const soundText = el("span", null, IDLE);
 const boost = el("input");
 boost.type = "range";
 boost.min = "0";
@@ -41,16 +43,20 @@ const boostText = el("span", "screen-boost");
 const soundBar = el("div", "screen-sound", soundText, el("label", "watch-slider", el("span", null, "Boost sound"), boost, boostText));
 let loudest = 0; // lately, before the boost
 let heard = 0;   // how many times the frame has said how loud it is
+let latest;      // the last thing it said, which may be before the share counts as started
 const boostBy = () => MAX_BOOST ** (Number(boost.value) / 100); // even steps to the ear
 function sendBoost() {
   boostText.textContent = "×" + (boostBy() < 10 ? boostBy().toFixed(1) : Math.round(boostBy()));
-  if (vdo) vdo.send({ mandemBoost: boostBy() });
+  if (vdo && sharing) vdo.send({ mandemBoost: boostBy() });
 }
 boost.addEventListener("input", () => {
   try { localStorage.setItem("shareBoost", boost.value); } catch { /* not remembered, that's fine */ }
   sendBoost();
 });
+sendBoost();
 function sound(peak) {
+  latest = peak;
+  if (!sharing) return;
   let text;
   if (peak === null) {
     loudest = 0;
@@ -67,7 +73,6 @@ function sound(peak) {
     else text = "Sound is on, and people watching can hear it.";
   }
   if (soundText.textContent !== text) soundText.textContent = text;
-  soundBar.hidden = !sharing;
 }
 const tips = el("ul", "screen-tips muted",
   el("li", null, "Press the green button, then pick a window or your whole screen. Leave this page open while you share."),
@@ -93,7 +98,12 @@ function say(text, kind = "") {
   status.textContent = text;
   status.className = "pic-message " + kind;
   stopButton.hidden = !sharing;
-  if (!sharing) soundBar.hidden = true;
+  if (!sharing) {
+    latest = undefined;
+    loudest = 0;
+    heard = 0;
+    soundText.textContent = IDLE;
+  }
 }
 
 function ended() {
@@ -111,7 +121,6 @@ function ready() {
   sharing = false;
   clearInterval(timer);
   viewers.clear();
-  soundText.textContent = "";
   if (vdo) vdo.close();
   vdo = shareFrame(page.stream, onEvent);
   holder.replaceChildren(vdo.frame);
@@ -128,7 +137,7 @@ function onEvent(action, value, id) {
     sharing = true;
     vdo.send({ mandemSharing: true }); // shows the button to swap windows
     sendBoost();
-    soundBar.hidden = !soundText.textContent;
+    if (latest !== undefined) sound(latest);
     say("Starting…");
     report();
     timer = setInterval(report, REPORT_MS);
