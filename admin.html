@@ -33,7 +33,8 @@
 
 <div class="wrap wide page-head">
   <h1>Admin commands</h1>
-  <p class="lead">Commands only some ranks can use. Each one shows the ranks that can use it; anyone else gets "You do not have permission". Type <code class="cmd">!bot</code> in the server or channel chat first, then send these in its private chat. Commands aren't case-sensitive, so it doesn't matter how you type them. Everyone's commands are on the <a href="commands">Commands</a> page. Tip: click any command to copy it.</p>
+  <p class="lead">Commands for the Owner and Super Admins. Send <code class="cmd">!bot</code> first, then use these in its private chat. Everyday commands are on the <a href="commands">Commands</a> page. The tags show who can use each one.</p>
+  <p class="cmd-tips">Click a command to copy it. Fill in the parts in <code>&lt;angle brackets&gt;</code>; the ones in <code>[square brackets]</code> are optional.</p>
   <!-- The rank switch is wired up by assets/admin.js; without it, everything shows. -->
   <div class="version-switch" role="group" aria-label="Show commands for" hidden>
     <span class="muted small">Show commands for:</span>
@@ -47,12 +48,12 @@
 </div>
 
 <main class="wrap wide page docs">
-  <!-- Side index: built by assets/commands.js from the headings and commands below -->
+  <!-- Search box and side index: built by assets/commands.js from the headings and commands below -->
   <aside class="toc" id="toc" aria-label="On this page"></aside>
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md.
        Each command's <dd> starts with a "who" row of role pills; assets/admin.js filters by them. -->
-  <!-- commands-source sha256=de1eece685bedc9f9d472d6fbcee214ef3cea5d2af5aa02f7338cbca787a258b -->
+  <!-- commands-source sha256=7ee4ef2c88cd778a393982abbc02bc3437db97e940be856b3f37ee345aa4b7ae -->
   <div id="commands">
 
     <div class="notice role-empty" hidden>
@@ -62,11 +63,11 @@
 
     <section class="cmd-group">
       <h2>Help</h2>
+      <p class="cmd-intro" data-ranks="owner super-admin">Tip: <code class="cmd">!help</code> links you straight to your rank's commands on this page.</p>
       <div class="card">
-        <p class="muted" data-ranks="owner super-admin">When you send <code class="cmd">!help</code>, you also get a link straight to this guide, already narrowed down to your rank's commands.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!helplistadmin</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Lists the admin commands in chat, one line each, and links to this full guide. <code class="cmd">!help</code> points you to it too. The page isn't in the site's menu, but nothing on it lets anyone use a command their rank doesn't already have.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Lists the admin commands in the chat, with a link to this page.</dd>
         </dl>
       </div>
     </section>
@@ -76,13 +77,13 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!donation add &lt;name&gt; &lt;pounds&gt; [date]</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Records a donation in whole pounds, up to the per-person limit for this donation window, and gives out what it earns: 1 banner week and 1 modal week per £1, plus the mute once that person's donations in the window reach the mute minimum. The date is optional (today if left out), written day first (05/10/2026, 5/10/2026, 05-10-2026 or 05.10.2026), and must fall inside the donation window and not in the future. The bot always reads the day first, so 10/05/2026 means 10 May; an impossible date like 10/13/2026 is refused. Refused once the goal is reached, unless that's switched off. Put names with spaces in quotes. If the name's new, the reply says so. It also gives the donation's number, in case it needs voiding, and says when someone reaches the admin minimum or the goal has just been reached.<br><span class="cmd-example">Example date: <code class="cmd">05/10/2026</code></span></dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Records a donation in whole pounds and hands out its perks. The date is day first, today if left out, and must be in a donation window.<br><span class="cmd-example">Example date: <code class="cmd">05/10/2026</code></span></dd>
 
           <dt><code class="cmd">!donation void &lt;number&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Reverses a donation by its number. Takes back the weeks it added, never below zero and not weeks already started. Takes back its mute only if it's unused and the person's window total drops below the mute minimum. Lowers the total raised. A donation can only be voided once.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Undoes a donation. Takes back unused weeks and an unused mute, and lowers the total raised.</dd>
 
           <dt><code class="cmd">!donation list [name]</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the latest donations (up to 20), newest first, or just one person's. Marks voided ones and ones that gave a mute.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the latest 20 donations, or one person's, with their numbers.</dd>
         </dl>
       </div>
     </section>
@@ -92,90 +93,89 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!sync</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Re-reads the perks and donations files from the website and the private list of linked accounts, sends any changes still waiting for the website, and says whether each file passes its checks. A file that fails is rejected and the bot keeps using the last good copy. While the perks or donations file is rejected, the commands that change it refuse: fix the file, run <code class="cmd">!sync</code> to check it passes, and they work again. Also says when the website was last read. Use it after editing a file by hand. You get a private message whenever a file is rejected, if you're online.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Re-reads the website's files and the linked accounts, sends any waiting changes, and says what's wrong with any file. Use it after editing one by hand: while a file is broken, commands that change it refuse.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>The website's records</h2>
+      <p class="cmd-intro" data-ranks="owner">These save you editing the website's files by hand. Changes show on the site about 10 minutes later. Put names with spaces in quotes.</p>
       <div class="card">
-        <p class="muted" data-ranks="owner">These change the website's files for you, so there's no need to edit them by hand. Each reply shows the old and new value, every change goes in the audit log, and the website shows it about 10 minutes later. Put names with spaces in quotes.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!site show</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the total raised, the goal, the thresholds, the donation window and how many people are listed.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the total raised, the goal, the thresholds and the donation window.</dd>
 
           <dt><code class="cmd">!site set &lt;setting&gt; &lt;value&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Changes one setting: <code>raised</code> or <code>goal</code> (pounds, pence allowed, like 12.50); <code>adminMinimum</code>, <code>muteMinimum</code> or <code>maxPerPerson</code> (whole pounds); <code>closeWhenGoalReached</code> (on or off). Warns if <code>muteMinimum</code> is above <code>maxPerPerson</code>, since then nobody could earn a mute.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Changes <code>raised</code>, <code>goal</code>, <code>adminMinimum</code>, <code>muteMinimum</code>, <code>maxPerPerson</code> (all in pounds) or <code>closeWhenGoalReached</code> (on or off). Before each new donation window, set <code>raised</code> back down: while it's at the goal, new donations are refused.</dd>
 
           <dt><code class="cmd">!site set window &lt;month&gt; &lt;day&gt; &lt;days&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Sets when the donation window opens each year and how many days it lasts, counting the first. The month can be a number or a name.<br><span class="cmd-example">Example: <code class="cmd">!site set window October 1 31</code></span></dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Sets when donations open each year, and for how many days.<br><span class="cmd-example">Example: <code class="cmd">!site set window October 1 31</code></span></dd>
 
           <dt><code class="cmd">!donor add &lt;name&gt; [level]</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Adds someone to the <a href="supporters">Supporters</a> list, with an optional level (any text, several words allowed). <code class="cmd">!donation add</code> already adds new donors, without a level.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Adds someone to the <a href="supporters">Supporters</a> list, with any level you like. <code class="cmd">!donation add</code> already adds new donors, without a level.</dd>
 
           <dt><code class="cmd">!donor level &lt;name&gt; &lt;level|none&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Gives a donor a level, or takes it off with <code>none</code>. For example when they reach the admin minimum and get the role in TeamSpeak.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Changes a donor's level, or removes it with <code>none</code>.</dd>
 
           <dt><code class="cmd">!donor remove &lt;name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes someone off the Supporters list. Their perks stay.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes someone off the donor list. They still show on Supporters while they have perks: <code class="cmd">!perk remove</code> takes those away.</dd>
 
           <dt><code class="cmd">!perk set &lt;name&gt; &lt;banner|modal|mute&gt; &lt;value&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Fixes someone's perks by hand. Banner and modal are whole weeks not yet started. A mute is <code>ready</code>, <code>none</code>, or the date it comes back, day first. A name that isn't in any file yet is accepted, with a warning in case it's a typo.<br><span class="cmd-example">Example: <code class="cmd">!perk set Bob mute 01/04/2027</code></span></dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Fixes someone's perks. Banner and modal are weeks left to start. A mute is <code>ready</code>, <code>none</code>, or the date it comes back.<br><span class="cmd-example">Example: <code class="cmd">!perk set Bob mute 01/04/2027</code></span></dd>
 
           <dt><code class="cmd">!perk remove &lt;name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes all of someone's perks away, but not while one of their weeks is running.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes all of someone's perks away. Refused while one of their weeks is running.</dd>
 
           <dt><code class="cmd">!identity add &lt;name&gt; &lt;user&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Links the TeamSpeak account of someone online now to a supporter, so they can use their perks. Part of their nickname is enough. One person can have several accounts linked, one per computer or phone, but each account can belong to only one person. The list stays private on the bot's computer and never goes on the website.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Links someone online to a supporter, so they can use their perks. Link each device they use.</dd>
 
           <dt><code class="cmd">!identity add &lt;name&gt; uid &lt;ID&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same for someone who's offline, using their TeamSpeak unique ID. They can get it with <code class="cmd">!whoami</code>.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same for someone offline, using their TeamSpeak ID (from <code class="cmd">!whoami</code>).</dd>
 
           <dt><code class="cmd">!identity list &lt;name&gt;</code></dt>
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the accounts linked to a supporter.</dd>
 
           <dt><code class="cmd">!identity remove &lt;name&gt; &lt;ID&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Unlinks one account from a supporter.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Unlinks one account.</dd>
 
           <dt><code class="cmd">!uid &lt;user&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the unique ID of someone online, and who it's linked to.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the TeamSpeak ID of someone online, and who it's linked to. Don't put the name in quotes.</dd>
 
           <dt><code class="cmd">!audit [how many]</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the latest audit log entries, newest first: 10 unless you say, at most 50. Each says when, what, who did it ("the bot" for automatic things) and the details.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the latest entries in the audit log: 10, or up to 50 if you ask.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Modal and banner</h2>
+      <p class="cmd-intro" data-ranks="owner">Modals are up to 200 characters; links and line breaks (Shift+Enter) count extra. Only the owner's can have pictures.</p>
       <div class="card">
-        <p class="muted" data-ranks="owner">The owner never has to start a week, and the bot never refuses them because someone else holds the modal or banner.</p>
-        <p class="muted" data-ranks="owner">A modal is up to 200 characters; each line break counts as 2 and each link counts 11 more than it looks. Press Shift+Enter for a new line, in <code class="cmd">!modal default</code> and <code class="cmd">!modal service</code> too. Pictures aren't allowed. An important service modal from the owner can interrupt a user's modal, pausing their week, which picks up where it left off once the service modal is gone.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!modal default &lt;text&gt;</code> / <code class="cmd">!modal default off</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Sets your everyday modal, shown whenever nobody has a week running. If someone does, it waits and shows by itself when their week ends. <code>off</code> means no pop-up when nobody has a week.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Sets your everyday modal, shown when nobody has a week running. <code>off</code> means no pop-up.</dd>
 
           <dt><code class="cmd">!banner default &lt;picture address&gt; [link]</code> / <code class="cmd">!banner default off</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same for the banner. Any picture site works for your own banner. <code>off</code> means no banner.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same for the banner. The picture can come from any site.</dd>
 
           <dt><code class="cmd">!modal service &lt;text&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Puts up an important service modal at once, above everything else. If someone holds the modal, their week pauses, so they lose no time, and they're told. Nobody can start a modal week while it's up. Send it again to change the text.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Puts up an important service modal at once. It interrupts a holder's modal: their week pauses, and nobody can start one while it's up. Send it again to change the text.</dd>
 
           <dt><code class="cmd">!modal service off</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes the service modal down. The holder's message comes back and their week picks up where it left off.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes the service modal down. The holder's week picks up where it left off.</dd>
 
           <dt><code class="cmd">!modal remove</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Takes a rude modal off the server. No pop-up shows until the holder puts up a new one. Their week keeps running. They're told it was removed for moderation reasons, when their control ends, and that it may be taken away if it happens again.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Takes a rude modal down until the holder puts up a new one. Their week keeps running, and they're told why.</dd>
 
           <dt><code class="cmd">!banner remove</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Swaps a rude banner for the owner's everyday one. Their week keeps running, and they're told.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Swaps a rude banner for the everyday one. Their week keeps running, and they're told why.</dd>
 
           <dt><code class="cmd">!control revoke &lt;modal|banner&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Ends someone's week early and brings your everyday one back. The rest of their week isn't refunded: to give it back, add a week with <code class="cmd">!perk set</code>.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Ends someone's week early, with no refund. To give time back, use <code class="cmd">!perk set</code>.</dd>
         </dl>
-        <p class="muted" data-ranks="owner super-admin">When a Super Admin removes something, the holder's message doesn't name them, and the owner's online accounts are told who did it. Every action goes in the audit log.</p>
-        <p class="muted" data-ranks="owner">If you change the modal or banner by hand in TeamSpeak while nobody has a week running, the bot keeps it as the new everyday one. During someone's week, it puts theirs back within 30 seconds.</p>
+        <p class="cmd-note" data-ranks="owner super-admin">When a Super Admin removes something, the owner is told who did it; the holder isn't.</p>
+        <p class="cmd-note" data-ranks="owner">Change these with the commands, not in TeamSpeak: the bot can undo a change made by hand.</p>
       </div>
     </section>
 
@@ -184,13 +184,12 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!locks</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Lists every locked channel: who locked it and when, who's in it, and who has stepped out.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Lists every locked channel: who locked it, who's inside, and who has stepped out.</dd>
 
           <dt><code class="cmd">!unlock &lt;channel&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Ends any lock from anywhere on the server. That's how a Super Admin unlocks, since they can't walk into a locked channel. Part of the name is enough, and if it matches more than one locked channel, the bot lists them instead of guessing.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Ends any lock, from anywhere. Part of the name is enough.</dd>
         </dl>
-        <p class="muted" data-ranks="owner super-admin">Nobody can poke, message, move, kick or ban the users inside a lock, the owner's account included; only YATQA logged in as serveradmin can.</p>
-        <p class="muted" data-ranks="owner">The owner can walk into a locked channel without joining the lock. If the owner drags someone into a locked channel who doesn't belong there, the bot moves them out again.</p>
+        <p class="cmd-note" data-ranks="owner">The owner can walk into a locked channel, but anyone they drag in is moved out again. To add someone, unlock it, then lock it again.</p>
       </div>
     </section>
 
@@ -199,33 +198,33 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!jailhashi</code> / <code class="cmd">!jailhashi &lt;minutes&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Moves hashithefourth into THE BUNKER, where he can't talk, for 3 minutes, or for 1 to 10 minutes if you give a number. He's told who jailed him, and the owner is told when a Super Admin does it. He can't switch channels at all while he's jailed, so trying to join your channel does nothing and makes no sound there; if he somehow ends up outside the bunker anyway, the bot moves him straight back — <code class="cmd">!pull</code>, <code class="cmd">!rejoin</code> and <code class="cmd">!lock</code> won't get him out either. The clock only runs while he's online: he goes back in when he reconnects, and an hour offline in one go counts as served. When his time is up, he goes back to the channel he was in — if that channel has since been locked or deleted, he stays in the bunker, free to leave. Jailing him again while he's inside adds time, up to 10 minutes in all. There are 30 minutes a week, shared by everyone who can use this, resetting Monday at midnight UK time. Each reply says how many minutes are left; if less is left than you asked for, he gets what's left. It's refused if he's offline, or in a locked channel.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Puts hashithefourth in THE BUNKER, where he can't talk or leave. It's 3 minutes unless you say (1 to 10). The clock stops while he's offline, but an hour away ends it. There are 30 minutes a week, shared by everyone who can use this. The owner is told when a Super Admin uses it.</dd>
 
           <dt><code class="cmd">!freehashi</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Lets him out early, back to the channel he was in (unless that channel is now locked or gone: then he stays, free to walk out). The whole minutes he didn't serve go back into the week's 30.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Lets him out early. Whole minutes he didn't serve go back into the week's 30.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Twitch</h2>
+      <p class="cmd-intro" data-ranks="owner">You get a message when someone asks to link, if you're online. Don't add people to the LIVE group by hand: the bot takes them out.</p>
       <div class="card">
-        <p class="muted" data-ranks="owner">You get a message when someone asks to link a channel, if you're online. Only the bot puts people in the LIVE group: anyone added by hand is taken out again within a minute.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!twitch pending</code></dt>
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Lists links waiting for approval.</dd>
 
           <dt><code class="cmd">!twitch approve &lt;channel or name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Approves a link. Check it really is their channel first. If that channel is already linked to someone else, the reply says so.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Approves a link. Check it's really their channel first.</dd>
 
           <dt><code class="cmd">!twitch deny &lt;channel or name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Turns a link down. They're told, if they're online.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Turns a link down.</dd>
 
           <dt><code class="cmd">!twitch list</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Every approved link, who's on the <a href="live">Live now</a> page, and who's live right now. It also says if checking Twitch is switched off.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows every approved link, who's on <a href="live">Live now</a>, and who's streaming.</dd>
 
           <dt><code class="cmd">!twitch remove &lt;channel or name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Removes someone's link, and their [LIVE] tag with it. They're told, if they're online.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Removes someone's link and their [LIVE] tag.</dd>
         </dl>
       </div>
     </section>
@@ -235,7 +234,7 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!screenshare stop &lt;name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Ends someone's screen share for everyone watching. Part of the name is enough. It doesn't stop them starting another.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Ends someone's screen share. They can start another.</dd>
         </dl>
       </div>
     </section>
@@ -245,7 +244,7 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!pic delete &lt;number&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Takes anyone's picture down at once. The number is in the bot's message in the channel. Pictures delete themselves after a day anyway.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Deletes anyone's picture. The number is in the bot's message in the channel.</dd>
         </dl>
       </div>
     </section>
@@ -255,10 +254,10 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!trivia reset &lt;name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes someone off the leaderboard, for example if they cheated. Part of the name as it shows on the leaderboard is enough; they don't need to be online.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Takes someone off the leaderboard. They don't need to be online.</dd>
 
           <dt><code class="cmd">!trivia reset all</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Wipes the whole leaderboard. The bot asks you to send <code class="cmd">!trivia reset all confirm</code> first.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Wipes the leaderboard. The bot asks you to confirm first.</dd>
         </dl>
       </div>
     </section>
@@ -268,13 +267,13 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!uno reset &lt;name&gt;</code> / <code class="cmd">!uno reset all</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same as for trivia, for the Uno leaderboard.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same as for trivia.</dd>
 
           <dt><code class="cmd">!uno games</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The last 10 games with their numbers: who played, who won and how many points, or whether it's still going. Each game's number is also in its first message.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the last 10 games with their numbers, players and winners.</dd>
 
           <dt><code class="cmd">!uno void &lt;number&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Against cheating. A game still being played ends at once and nobody scores. A finished game stops counting, so the winner loses exactly the points it gave them.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Cancels a game, against cheating. A running game ends with no winner; a finished one's points come off.</dd>
         </dl>
       </div>
     </section>
@@ -284,30 +283,30 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!chess reset &lt;name&gt;</code> / <code class="cmd">!chess reset all</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same as for trivia, for the chess leaderboard. Someone who's reset starts again at 800 with their next game; the people they played keep their ratings.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>The same as for trivia. Someone reset starts again at 800.</dd>
 
           <dt><code class="cmd">!chess void &lt;game&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>For a game Lichess got wrong, such as a false cheating call. The game is its Lichess link, or the 8 letters and digits after lichess.org/game/ in it. A finished game stops counting: both players get back exactly the points it moved. A game still being played stops being followed, so it never counts. Both players are told.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Cancels a game Lichess got wrong, such as a false cheating call. Both players get back the points it moved. Use the game's Lichess link.</dd>
 
           <dt><code class="cmd">!chess swap &lt;game&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>For a game Lichess seated the other way round from the bot's links. Check who really had white on the game's Lichess page first. The colours swap and the win moves to whoever really won. A draw's ratings stay. Swapping again undoes it. Both players are told.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Swaps who had white, if Lichess seated the players the wrong way round. The win moves to whoever really won. Check the game on Lichess first.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Community channels</h2>
+      <p class="cmd-intro" data-ranks="owner super-admin">Send these while you're in the community channel.</p>
       <div class="card">
-        <p class="muted" data-ranks="owner super-admin">Run these from inside the community channel. A channel's own leaders have the everyday versions, on the <a href="commands">Commands</a> page.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!role add &lt;name&gt; &lt;member|admin&gt;</code> / <code class="cmd">!role remove &lt;name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Gives or takes away the Member or Channel Admin role in any community channel, not just your own. Only the owner can remove or demote a Community Leader. If nobody online matches the name you give, the bot searches everyone who's ever used the server by the name they last used, and tells you when they were last on so you can check it's the right person. If more than one matches, give their TeamSpeak unique ID instead (get yours with <code class="cmd">!whoami</code>) to pick the exact account.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Changes someone's role in the channel you're in, even if they're offline. If several people match, use their TeamSpeak ID.</dd>
 
           <dt><code class="cmd">!role add &lt;name&gt; leader</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Makes someone the channel's Community Leader, the top role above Channel Admin. Only the owner can give, change or remove it: nobody else, Super Admins included. If the role isn't set up yet, the bot says so.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Makes someone the channel's Community Leader. Only the owner can give, change or remove that role.</dd>
 
           <dt><code class="cmd">!pull &lt;name&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Brings someone into any community channel you're in, from anywhere on the server except AFK. Only the owner can pull a Community Leader out of their own channel.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Brings someone into the community channel you're in, from anywhere except AFK or a locked channel. Only the owner can pull a Community Leader out of their own.</dd>
         </dl>
       </div>
     </section>

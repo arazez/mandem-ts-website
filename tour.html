@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bot Tour | Mandem Server</title>
-<!-- Standalone presentation (no navbar), linked from the home page's corner card.
+<!-- Standalone presentation (no navbar), linked from the home page.
      Exported from a Claude artifact, then edited: staff section removed, wording fixed. -->
-<meta name="description" content="A guided tour of Gunsmoke [BOT], the Mandem Server TeamSpeak bot: donor perks, locks, Twitch tags, games and more.">
+<meta name="description" content="A guided tour of Gunsmoke [BOT], the Mandem Server TeamSpeak bot: donor perks, locks, screen sharing, prayer pokes, games and more.">
 <meta property="og:title" content="Bot Tour | Mandem Server">
 <meta property="og:description" content="A guided tour of Gunsmoke [BOT], the Mandem Server TeamSpeak bot: donor perks, locks, Twitch tags, games and more.">
 <meta property="og:type" content="website">
@@ -29,7 +29,7 @@
     --panel-edge: #2f3842;
     --bone: #e9e4d8;
     --muted: #98a1a9;
-    --dim: #5d6770;
+    --dim: #7d8891;
     --brass: #d6a841;
     --brass-soft: #d6a84126;
     --sage: #86bfae;
@@ -210,7 +210,8 @@
   /* ---------- linear mode for narrow screens ---------- */
   body.linear { overflow: auto; }
   .linear .stage { position: static; overflow: visible; }
-  .linear .world { position: static; transform: none !important; padding: 16px 16px 40px; display: grid; gap: 14px; }
+  .linear .world { position: static; transform: none !important; padding: 16px 16px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .linear code, .linear .cmd { white-space: normal; overflow-wrap: anywhere; }
   .linear .grid, .linear .trails, .linear .controls, .linear .keys, .linear .progress { display: none; }
   .linear .frame {
     position: static; transform: none !important; width: auto; height: auto; font-size: 15px; cursor: default;
@@ -313,7 +314,7 @@
           </ul>
           <p class="note">The bot warns you when less than a day is left. No pictures in the pop-up: whoever hosts a picture could see everyone's IP address.</p>` },
         { title: 'The banner', html: `
-          <p>The banner is the picture at the top of the server, with a link people can click.</p>
+          <p>The banner is the picture on the right of the channel details page, with a link people can click.</p>
           <p><code>!banner start</code>, then <code>!banner set &lt;picture&gt; [link]</code></p>
           <p>Upload the picture to <b>Postimages</b>, <b>ImgBB</b>, <b>Catbox</b> or <b>Gyazo</b> first. These sites work in the UK and don't show uploaders who viewed a picture.</p>
           <p class="note">The link can go anywhere starting with https://, like your Twitch channel.</p>` },
@@ -322,9 +323,9 @@
           <ul>
             <li>Nobody can lift it early. Not staff, not even the owner.</li>
             <li>Anyone can be muted, the owner included.</li>
-            <li>Bob gets a message telling him why and for how long.</li>
+            <li>Bob gets a message saying who did it and for how long.</li>
           </ul>
-          <p class="note">Used between October and March, it comes back on 1 April. Used later, it's gone until next October.</p>` },
+          <p class="note">Used between October and March, it comes back on 1 April. Used later, it's gone.</p>` },
         { title: 'Who has what', html: `
           <ul>
             <li><code>!perks</code> shows everyone's weeks left and whether their mute is ready.</li>
@@ -337,7 +338,7 @@
       id: 'community', x: 2500, y: 3300, r: -2,
       eyebrow: '!role · !pull',
       title: 'Run your own channel',
-      lede: 'Community channels now have proper roles, handed out by the people who run them. No more asking staff.',
+      lede: 'Community channels have their own roles, handed out by the people who run them. No need to ask staff.',
       children: [
         { title: 'Roles in one go', html: `
           <p>Stand in your community channel and type:</p>
@@ -355,7 +356,7 @@
             <li>Nobody but the owner can pull a Leader out of their own channel.</li>
           </ul>` },
         { title: '!pull', html: `
-          <p><code>!pull Bob</code> brings Bob into your channel from wherever he is on the server (except AFK).</p>
+          <p><code>!pull Bob</code> brings Bob into your channel from anywhere on the server (except AFK).</p>
           <p>Leaders and Channel Admins can use it for their own channel. TeamSpeak can't limit this to one channel by itself, so the bot does the moving after checking you're allowed.</p>` },
       ],
     },
@@ -368,8 +369,8 @@
         { title: 'What a lock does', html: `
           <div class="row">
             <div class="grow">
-              <p>Nobody else can come in, and nobody can poke, message, move, kick or ban the people inside. That includes staff.</p>
-              <p class="note">The bot holds its own messages to you until the lock ends.</p>
+              <p>Only the owner, and a community channel's Leaders, can still come in. Nobody can poke, start a chat with, move, kick or ban the people inside, staff included.</p>
+              <p class="note">The bot leaves you alone too.</p>
             </div>
             <div class="tree">
               <div class="ch">${lock}<span><span class="lockt">[LOCKED]</span> Private Lobby #1</span></div>
@@ -399,6 +400,36 @@
       ],
     },
     {
+      id: 'share', x: -2900, y: 3200, r: -2,
+      eyebrow: '!screenshare · !pic',
+      title: 'Show your channel',
+      lede: 'Share your screen or a screenshot with the people in your channel. It opens in their browser, so there\'s nothing to install.',
+      children: [
+        { title: 'Your screen', html: `
+          <ul>
+            <li>Send <code>!screenshare</code> and open the link the bot gives you in Chrome, Edge or Firefox, on a computer.</li>
+            <li>Press the green button and pick a window, a browser tab or your whole screen.</li>
+            <li>The bot posts a link to watch in your channel, for up to 10 people.</li>
+          </ul>
+          <p class="note">For sound, share a window or tab from Chrome or Edge. <code>!screenshare stop</code> ends it.</p>` },
+        { title: 'A picture', html: `
+          <ul>
+            <li>Send <code>!pic</code> and open the link the bot gives you.</li>
+            <li>Take a screenshot (Win+Shift+S) and press Ctrl+V on the page.</li>
+            <li>The bot posts a link to the picture in your channel.</li>
+          </ul>
+          <p class="note">Pictures are deleted after a day. <code>!pic delete</code> and the picture's number removes one sooner.</p>` },
+        { title: 'Stay safe', html: `
+          <ul>
+            <li>Keep your own page's link to yourself: anyone who has it can share as you.</li>
+            <li>Anyone with a picture's link can see it.</li>
+            <li>Pop-ups in what you share can be seen too.</li>
+            <li>Watching a screen doesn't show anyone's IP address.</li>
+          </ul>
+          <p class="note">Guests can watch and look, but not share.</p>` },
+      ],
+    },
+    {
       id: 'twitch', x: -2600, y: 1400, r: -3,
       eyebrow: '!twitch',
       title: '[LIVE] when you stream',
@@ -424,9 +455,30 @@
           <p>The Owner approves it first, so nobody can claim someone else's stream. The bot messages you when they do.</p>
           <p class="note"><code>!twitch</code> shows your link. <code>!twitch unlink</code> removes it. Link each device you use TeamSpeak on.</p>` },
         { title: 'Live now', html: `
-          <p><code>!twitch show</code> lists you on the website's <b>Live now</b> page while you stream, with a link to your channel.</p>
-          <p><code>!twitch hide</code> takes you off again.</p>
+          <p><code>!twitch show</code> lists you on the website's <b>Live now</b> page while you stream, with a link to your channel, and tells the lobbies when you start.</p>
+          <p><code>!twitch hide</code> turns both off.</p>
           <p class="note">Nobody is listed unless they ask, because anyone on the internet can see the website.</p>` },
+      ],
+    },
+    {
+      id: 'prayer', x: -4600, y: -50, r: 3,
+      eyebrow: '!prayer',
+      title: 'Prayer pokes',
+      lede: 'A pop-up at each adhan time while you\'re connected. It\'s off until you pick a mosque or a city.',
+      children: [
+        { title: 'Turn it on', html: `
+          <ul>
+            <li><code>!prayer mosque lcm</code> uses London Central Mosque's own calendar.</li>
+            <li><code>!prayer city Birmingham</code> uses times worked out for your city.</li>
+          </ul>
+          <p class="note">Sign up on each device you use TeamSpeak on.</p>` },
+        { title: 'Make it yours', html: `
+          <ul>
+            <li><code>!prayer off fajr</code> skips one prayer. <code>!prayer on fajr</code> brings it back.</li>
+            <li><code>!prayer off</code> pauses them all and keeps your settings.</li>
+            <li><code>!prayer times</code> shows today's times.</li>
+          </ul>
+          <p class="note">Using a city? <code>!prayer method</code> and <code>!prayer madhab hanafi</code> change how its times are worked out.</p>` },
       ],
     },
     {
@@ -470,7 +522,7 @@
           <p class="note">Uno winners score the cards left in everyone else's hands: numbers at face value, 20 for action cards, 50 for Wilds.</p>` },
         { title: 'Fair play', html: `
           <ul>
-            <li>Nobody can stop a game for everyone else, not even an admin. Nobody can quit while ahead to lock in a lead.</li>
+            <li>Nobody can stop a game to lock in a lead. The owner can cancel an Uno or chess game, but only against cheating.</li>
             <li>Leave trivia and your points still count. The rest play on.</li>
             <li>Quit Uno and your cards still count for the winner.</li>
             <li>Miss 3 Uno turns in a row and you're out. Leaving TeamSpeak doesn't take you out: your page keeps your seat.</li>
@@ -493,7 +545,7 @@
         { title: 'No escape', html: `
           <ul>
             <li>Leave the bunker, or get dragged out, and the bot puts him straight back.</li>
-            <li>The clock only runs while he's online. Disconnecting just pauses it.</li>
+            <li>The clock only runs while he's online. An hour away in one go ends it.</li>
             <li>When his time is up, he goes back to the channel he was in.</li>
           </ul>
           <p class="note"><code>!freehashi</code> lets him out early, and the unserved minutes go back into the week.</p>` },
@@ -544,9 +596,9 @@
   // Title
   {
     const el = makeFrame('hub title-frame', `
-      <div class="eyebrow">Server update · October 2026</div>
-      <h1>The server has <em>a bot</em> now</h1>
-      <p class="lede">Gunsmoke [BOT] runs donor perks, locks lobbies, tags streamers and hosts games. Here's everything it does.</p>
+      <div class="eyebrow">Mandem Server</div>
+      <h1>Meet <em>the bot</em></h1>
+      <p class="lede">Gunsmoke [BOT] runs donor perks, locks channels, shares screens and pictures, pokes you for prayers, tags streamers and hosts games.</p>
       <div class="start">Press &rarr; or click to begin</div>`);
     place(el, titleFrame.x, titleFrame.y, titleFrame.r, titleFrame.scale);
     steps.push({ el, x: titleFrame.x, y: titleFrame.y, r: titleFrame.r, k: titleFrame.scale, label: 'Start' });
@@ -570,6 +622,7 @@
     const rows = n <= 3 ? 1 : 2;
     const cs = Math.min((1600 - 2 * MARGIN - GAP * (cols - 1)) / cols / 1600, (AREA_H - GAP * (rows - 1)) / rows / 900);
     const cw = 1600 * cs, ch = 900 * cs;
+    hubEl.dataset.boxesTop = HUB_TOP + (AREA_H - (rows * ch + (rows - 1) * GAP)) / 2;
     h.children.forEach((c, i) => {
       const row = rows === 1 ? 0 : (i < cols ? 0 : 1);
       const inRow = rows === 1 ? n : (row === 0 ? cols : n - cols);
@@ -729,6 +782,14 @@
       if (narrow) continue;
       let size = 36;
       while (f.scrollHeight > f.clientHeight + 1 && size > 24) { size -= 1; f.style.fontSize = size + 'px'; }
+    }
+    // A long title shrinks until it fits, so the boxes below don't cover the intro.
+    for (const h of document.querySelectorAll('.hub:not(.title-frame) h2')) {
+      h.style.fontSize = '';
+      if (narrow) continue;
+      const intro = h.nextElementSibling;
+      let size = 4.4;
+      while (intro.offsetTop + intro.offsetHeight > h.parentElement.dataset.boxesTop - 8 && size > 2.5) { size -= 0.1; h.style.fontSize = size + 'em'; }
     }
     if (!narrow) go(current, true);
   }

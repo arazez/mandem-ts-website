@@ -84,39 +84,37 @@
 
   <details class="faq">
     <summary>How do I talk to the bot?</summary>
-    <p>You can't see the bot in the channel list, because TeamSpeak hides bots. Instead:</p>
+    <p>The bot is hidden in the channel list. To reach it:</p>
     <ol>
       <li>Type <code class="cmd">!bot</code> in the server chat tab, or in your channel's chat.</li>
       <li>The bot messages you privately. Send every other command in that private chat.</li>
-      <li>If your messages stop getting replies (say you reconnected, or the bot restarted), close that chat and send <code class="cmd">!bot</code> again.</li>
+      <li>No replies? Close that chat and send <code class="cmd">!bot</code> again.</li>
     </ol>
     <p>Everything it can do is on the <a href="commands">Commands</a> page.</p>
   </details>
 
   <details class="faq">
     <summary>How do perks work?</summary>
-    <p>Once a year there's a donation window to cover the server's running costs. Supporters get perks: every £1 buys a week of control over the server banner and a week over the pop-up message everyone sees when they join, and bigger donations add a 1-hour mute and server admin.</p>
-    <p>You use your perks by messaging the bot. A week only starts when you tell it to, so there's no rush. Your modal can be up to 200 characters. An important service modal from the owner can interrupt it, but your week pauses while it's up and picks up again once it's gone.
-      Your perks are tied to your TeamSpeak identity (see the next questions), so keep it backed up.</p>
-    <p>Details and who has what: <a href="perks">Perks</a>. Donating: <a href="supporters">Supporters</a>.</p>
+    <p>Donations open once a year. Every £1 gets you a week with the server banner and a week with the pop-up everyone sees when they connect. Bigger donations add a 1-hour mute and server admin.</p>
+    <p>A week only starts when you tell the bot, so there's no rush. Perks are tied to your TeamSpeak identity, so back it up (see below).</p>
+    <p>More: <a href="perks">Perks</a>. Donating: <a href="supporters">Supporters</a>.</p>
   </details>
 
   <details class="faq">
     <summary>How do I appear on Live now?</summary>
-    <p>If you stream on Twitch, you can be listed on <a href="live">Live now</a> while you're live. Nobody is listed unless they ask.</p>
+    <p><a href="live">Live now</a> only lists Twitch streamers who ask:</p>
     <ol>
       <li>Send the bot <code class="cmd">!twitch link yourchannel</code>.</li>
-      <li>Wait for an admin to approve it. The bot messages you when they do.</li>
+      <li>Wait for the Owner to approve it.</li>
       <li>Send <code class="cmd">!twitch show</code>.</li>
     </ol>
-    <p>Send <code class="cmd">!twitch hide</code> to come off the list. Either way, your name gets a <strong>[LIVE]</strong> tag in TeamSpeak while you stream.
-      Changes can take 15 minutes or so to show on this site. Use TeamSpeak on more than one device? Link each one.</p>
+    <p>The bot then also tells the lobbies when you start streaming. <code class="cmd">!twitch hide</code> turns both off. Changes take about 10 minutes to show here. Use TeamSpeak on more than one device? Link each one.</p>
   </details>
 
-  <details class="faq">
+  <!-- The home page links here; assets/faq.js opens it. -->
+  <details class="faq" id="back-up-identity">
     <summary>How do I back up my TeamSpeak identity, and why should I?</summary>
-    <p>Your identity is how TeamSpeak recognises you. It's a file on your computer, not your nickname.
-      Your perks, admin and channel roles are all tied to it. Reinstall, switch computer or lose it, and they're gone. Back it up now:</p>
+    <p>Your identity is a file on your computer that tells TeamSpeak who you are. Lose it, and your perks and roles go with it.</p>
     <div class="v" data-v="ts3">
       <p class="v-label">TeamSpeak 3</p>
       <ol>

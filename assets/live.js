@@ -53,7 +53,9 @@ try {
     fill(list, live.length
       ? el("ul", "live-list", ...live.map((s) => card(s, now)))
       : notice("Nobody's streaming right now", "Check back later, or hop on the server and say hi."));
-    if (res.data.updatedAt) {
+    // The bot only saves the file when someone starts or stops, so with nobody
+    // live the date would just look old.
+    if (live.length && res.data.updatedAt) {
       document.getElementById("liveUpdated").textContent = "Updated " + formatUkMoment(res.data.updatedAt, now) + ".";
     }
   }

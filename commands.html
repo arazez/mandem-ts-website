@@ -30,162 +30,172 @@
 
 <div class="wrap wide page-head">
   <h1>Commands</h1>
-  <p class="lead">What you can ask the bot to do. Type <code class="cmd">!bot</code> in the server or channel chat first: it messages you privately, and you send everything else in that private chat. Commands aren't case-sensitive, so it doesn't matter how you type them. Tip: click any command to copy it.</p>
+  <p class="lead">Type <code class="cmd">!bot</code> in the server or channel chat. The bot messages you privately: send it everything else there.</p>
+  <p class="cmd-tips">Click a command to copy it. Fill in the parts in <code>&lt;angle brackets&gt;</code>; the ones in <code>[square brackets]</code> are optional.</p>
 </div>
 
 <main class="wrap wide page docs">
-  <!-- Side index: built by assets/commands.js from the headings and commands below -->
+  <!-- Search box and side index: built by assets/commands.js from the headings and commands below -->
   <aside class="toc" id="toc" aria-label="On this page"></aside>
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md -->
-  <!-- commands-source sha256=de1eece685bedc9f9d472d6fbcee214ef3cea5d2af5aa02f7338cbca787a258b -->
+  <!-- commands-source sha256=7ee4ef2c88cd778a393982abbc02bc3437db97e940be856b3f37ee345aa4b7ae -->
   <div id="commands">
 
     <section class="cmd-group">
       <h2>Getting started</h2>
+      <p class="cmd-intro">No reply? Send <code class="cmd">!bot</code> again: your chat with the bot stops working when you reconnect or the bot restarts. Only <code class="cmd">!bot</code> and <code class="cmd">!coinflip</code> work in public chats.</p>
       <div class="card">
-        <p class="muted">If the bot restarts, or you reconnect to the server, your private chat with it stops working — send <code class="cmd">!bot</code> again to open a new one. If a message from the bot turns up in a chat where your replies don't seem to go anywhere, close that chat tab and send <code class="cmd">!bot</code> again. In a public chat only <code class="cmd">!bot</code> and <code class="cmd">!coinflip</code> work, once every 10 seconds per person. In the bot's messages, commands you can type show in bold, so it's clear where they end.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!bot</code></dt>
-          <dd>Wakes up the bot and opens a private chat with you. Type it in the server chat or your channel's chat — it's the only way to reach the bot, since it's hidden in the channel list.</dd>
+          <dd>Opens a private chat with the bot. It's hidden in the channel list, so this is the only way to reach it.</dd>
 
           <dt><code class="cmd">!help</code></dt>
           <dd>Sends you a link to this page, and points you to <code class="cmd">!helplist</code>.</dd>
 
           <dt><code class="cmd">!helplist</code></dt>
-          <dd>Lists everyone's commands in chat, one line each.</dd>
+          <dd>Lists everyone's commands in the chat, one line each.</dd>
 
           <dt><code class="cmd">!whoami</code></dt>
-          <dd>Shows whether your TeamSpeak account is linked to a supporter, and gives you your TeamSpeak ID to send to the Owner if you need linking.</dd>
+          <dd>Shows your TeamSpeak ID and whether it's linked to a supporter. If your perks don't work, send that ID to the Owner.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Perks</h2>
+      <p class="cmd-intro">The banner, modal and mute are for supporters: see <a href="perks">Perks</a>. One person holds the banner (or modal) at a time.</p>
       <div class="card">
         <dl class="cmd-list">
-          <dt><code class="cmd">!perks</code></dt>
-          <dd>Shows everyone with a perk right now: how many banner and modal weeks they have left, whether a running week is currently active and when it ends, and whether their mute shows "Ready" or a date it comes back.</dd>
-
-          <dt><code class="cmd">!perks &lt;name&gt;</code></dt>
-          <dd>Shows just one person's perks, for example yours.</dd>
+          <dt><code class="cmd">!perks</code> / <code class="cmd">!perks &lt;name&gt;</code></dt>
+          <dd>Shows who has perks, or just one person's: weeks left, any week running, and whether their mute is ready.</dd>
 
           <dt><code class="cmd">!control status</code></dt>
-          <dd>Shows who currently holds the banner and the modal, and when each of their weeks ends.</dd>
+          <dd>Shows who holds the banner and the modal, and until when.</dd>
 
           <dt><code class="cmd">!banner start</code></dt>
-          <dd>Starts your week of banner control straight away. Needs the perk: see <a href="perks">Perks</a>. Only one person can hold it at a time — if someone else already has it, you're told when their week ends so you know when to try again. You'll get a message when you're down to your last 24 hours, and again when your week ends.</dd>
+          <dd>Starts your week with the banner. If it's taken, the bot says when it's free.</dd>
 
           <dt><code class="cmd">!banner set &lt;picture address&gt; [link]</code></dt>
-          <dd>Puts up your banner picture while you hold it, with an optional link people can click through to. Needs the perk: see <a href="perks">Perks</a>. Upload your picture first to one of a few sites that don't leak the IP address of everyone who views it — Postimages, ImgBB, Catbox or Gyazo — then use its direct picture link (ending in .png, .jpg or .gif). Imgur doesn't work here, since it blocks UK visitors.<br><span class="cmd-example">Example: <code class="cmd">!banner set https://i.postimg.cc/abc123/my-banner.png</code></span></dd>
+          <dd>Puts your picture up, with an optional link to open when it's clicked. Upload the picture to Postimages, ImgBB, Catbox or Gyazo first, then use its direct link.<br><span class="cmd-example">Example: <code class="cmd">!banner set https://i.postimg.cc/abc123/my-banner.png</code></span></dd>
 
           <dt><code class="cmd">!modal start</code></dt>
-          <dd>Starts your week of modal control — the pop-up message everyone sees when they connect. Needs the perk: see <a href="perks">Perks</a>. Only one person can hold it at a time — if someone else already has it, you're told when their week ends so you know when to try again. You'll get a message when you're down to your last 24 hours, and again when your week ends. Heads up: an important service modal from the owner can interrupt it, and nobody can start a new week while it's up. Your week pauses while it's up and picks up where it left off once it's gone, so you lose no time.</dd>
+          <dd>Starts your week with the modal, the pop-up everyone sees when they connect. An important service modal from the owner can interrupt it: your week pauses, then picks up where it left off.</dd>
 
           <dt><code class="cmd">!modal set &lt;text&gt;</code></dt>
-          <dd>Sets the pop-up message while you hold it: up to 200 characters, and each line break counts as 2. Links are fine but each counts 11 more than it looks; pictures aren't allowed. To start a new line, press Shift+Enter in the chat box. If it's too long, the bot says so and saves nothing. Heads up: an important service modal from the owner can interrupt yours, pausing your week, which picks up where it left off once the service modal is gone.<br><span class="cmd-example">Example: <code class="cmd">!modal set Manchester United is better than Liverpool!</code></span></dd>
+          <dd>Sets your message: up to 200 characters, no pictures. Links and line breaks (Shift+Enter) count extra.<br><span class="cmd-example">Example: <code class="cmd">!modal set Manchester United is better than Liverpool!</code></span></dd>
 
           <dt><code class="cmd">!mute &lt;name&gt;</code></dt>
-          <dd>Silences someone online for 1 hour; it lifts on its own after that. Anyone can be muted, staff included, and nobody can lift it early. Needs the perk: see <a href="perks">Perks</a>.</dd>
+          <dd>Silences anyone online for 1 hour, staff included. Nobody can lift it early.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Twitch</h2>
+      <p class="cmd-intro">Link your channel, and your name shows [LIVE] in TeamSpeak while you stream.</p>
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!twitch link &lt;your channel&gt;</code></dt>
-          <dd>Asks to link your Twitch channel, so your name shows [LIVE] while you're streaming. Send just your channel name, or its twitch.tv address. The bot checks with Twitch that the channel exists, then the Owner has to approve it; you get a message when they do, if you're online. Linking a different channel later replaces the old one and needs approving again. If you use TeamSpeak on more than one device, link each one separately — every device needs its own link.<br><span class="cmd-example">Example: <code class="cmd">!twitch link https://twitch.tv/yourname</code></span></dd>
+          <dd>Asks to link your channel. The Owner approves it first. Link each device you use TeamSpeak on.<br><span class="cmd-example">Example: <code class="cmd">!twitch link https://twitch.tv/yourname</code></span></dd>
 
           <dt><code class="cmd">!twitch</code></dt>
-          <dd>Shows your current link and whether it's been approved yet.</dd>
+          <dd>Shows your link, and whether it's approved.</dd>
 
           <dt><code class="cmd">!twitch unlink</code></dt>
-          <dd>Removes your link, and takes off [LIVE] straight away if you're streaming.</dd>
+          <dd>Removes your link and your [LIVE] tag.</dd>
 
           <dt><code class="cmd">!twitch show</code></dt>
-          <dd>Lists you on the site's <a href="live">Live now</a> page while you're streaming, with a link to your channel and when you went live. The bot also says so when you start, in the chat of every lobby with someone else in it, unless it's locked. Nobody's listed or announced unless they ask, since the page is public to anyone online. Can take about 10 minutes to catch up after you go live or stop. If you link a different channel afterwards, send <code class="cmd">!twitch show</code> again to reappear on the page.</dd>
+          <dd>Lists you on the public <a href="live">Live now</a> page while you stream, and tells the lobbies when you start. If you link a different channel, send it again.</dd>
 
           <dt><code class="cmd">!twitch hide</code></dt>
-          <dd>Takes you off the <a href="live">Live now</a> page again. The bot also stops telling the lobbies when you start streaming. Your [LIVE] tag in TeamSpeak works the same either way.</dd>
+          <dd>Turns that off. You keep your [LIVE] tag.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Prayer pokes</h2>
+      <p class="cmd-intro">A pop-up at each adhan time while you're connected. Pick a mosque or a city to turn it on, for all five prayers. Sign up on each device you use TeamSpeak on.</p>
       <div class="card">
-        <p class="muted">Get a poke from the bot when it's time to pray. At each adhan time, a box pops up on your screen saying which prayer it is, for example "Maghrib time (London Central Mosque)". On Fridays, the Dhuhr poke says Jumu'ah instead.</p>
-        <p class="muted">It's off until you turn it on. To start, choose where your prayer times come from, using one of the first two commands below: London Central Mosque's timetable, or times worked out for your city. Choosing one signs you up straight away, with all five prayers switched on. You can change your choice whenever you like.</p>
-        <p class="muted">Good to know: pokes only reach you while you're connected to the server. If you're not on at a prayer's time but connect within 10 minutes, you still get that poke; after that, it's skipped. You won't be poked while you're in a locked lobby. Each device you use TeamSpeak on counts separately, so sign up on every device you want pokes on.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!prayer mosque lcm</code></dt>
-          <dd>Uses London Central Mosque's prayer times. They're copied from the mosque's own calendar for the year, so they match its paper timetable exactly.<br><br>It's the only mosque for now. If you'd like your own mosque added, ask the Owner. To see the mosques the bot has, send <code class="cmd">!prayer mosques</code>.</dd>
+          <dd>Uses London Central Mosque's own calendar. It's the only mosque so far: to add yours, ask the Owner.</dd>
 
           <dt><code class="cmd">!prayer city &lt;your city&gt;</code></dt>
-          <dd>Uses prayer times worked out for your city, from where the sun is there each day. Type your city's name after the command. The bot knows about 1,700 cities around the world: every capital, big cities everywhere, and UK towns down to about 40,000 people. You don't need to type accents, and common names work too, like Mecca or Bombay.<br><br>If the same name exists in more than one country (Hyderabad is in both India and Pakistan), the bot asks which one you mean. Send it again with the country after a comma, as in the example.<br><br>If you pick a city abroad, you're poked at that city's prayer times: Karachi's Maghrib, not London's. If the bot doesn't know your city, pick the nearest big city, or ask the Owner to add yours.<br><span class="cmd-example">Example: <code class="cmd">!prayer city Hyderabad, Pakistan</code></span></dd>
+          <dd>Uses times worked out for your city. If the bot doesn't know it, try the nearest big city. If the name is in several countries, add the country.<br><span class="cmd-example">Example: <code class="cmd">!prayer city Hyderabad, Pakistan</code></span></dd>
 
           <dt><code class="cmd">!prayer method</code> / <code class="cmd">!prayer method &lt;number&gt;</code></dt>
-          <dd>Only for city times. Countries and Islamic organisations work out prayer times in slightly different ways, mostly for Fajr and Isha. These are called calculation methods. When you pick a city, the bot starts you on the method usually used in that country; in the UK, that's the Moonsighting Committee's.<br><br>To use a different one, send <code class="cmd">!prayer method</code> to see all 23, numbered, then <code class="cmd">!prayer method</code> followed by its number. They include Muslim World League, ISNA (North America), Umm al-Qura (Saudi Arabia), Karachi (Pakistan, India, Bangladesh), Egyptian, Diyanet (Turkey), the Gulf states, Malaysia, Indonesia, Singapore, France, Russia, Tehran and Shia Ithna Ashari.<br><br>Mosque times don't use a method, because the mosque sets its own.<br><span class="cmd-example">Example: <code class="cmd">!prayer method 2</code></span></dd>
+          <dd>City times only. Lists the calculation methods, or switches to one. You start on the usual one for your country.</dd>
 
           <dt><code class="cmd">!prayer madhab hanafi</code> / <code class="cmd">!prayer madhab standard</code></dt>
-          <dd>Only for city times. This changes when Asr is. You start on Standard, the Asr time used by the Shafi'i, Maliki and Hanbali madhabs. If you follow the Hanafi madhab, switch to Hanafi, and Asr comes later in the afternoon. No other prayer changes.</dd>
+          <dd>City times only. Hanafi makes Asr later. You start on Standard (Shafi'i, Maliki, Hanbali).</dd>
 
           <dt><code class="cmd">!prayer off fajr</code> / <code class="cmd">!prayer on fajr</code></dt>
-          <dd>Turns off the poke for one prayer and keeps the rest, for example if you'd rather not be poked for Fajr. <code class="cmd">!prayer on fajr</code> turns it back on. Any of the five prayers works the same way. You can name more than one at once, and other spellings like zuhr, asar or magrib work too.<br><span class="cmd-example">Example: <code class="cmd">!prayer off fajr isha</code></span></dd>
+          <dd>Turns one prayer's poke off or on. You can name several.<br><span class="cmd-example">Example: <code class="cmd">!prayer off fajr isha</code></span></dd>
 
           <dt><code class="cmd">!prayer off</code> / <code class="cmd">!prayer on</code></dt>
-          <dd><code class="cmd">!prayer off</code> pauses all your pokes. Your choices are saved, so <code class="cmd">!prayer on</code> picks up exactly where you left off.</dd>
+          <dd>Pauses all your pokes, or starts them again. Your settings are kept.</dd>
 
           <dt><code class="cmd">!prayer</code> / <code class="cmd">!prayer times</code></dt>
-          <dd><code class="cmd">!prayer</code> shows what you've set up: where your times come from, which prayers you're poked for, and today's times. <code class="cmd">!prayer times</code> shows just today's times. Before you've signed up, <code class="cmd">!prayer</code> explains how to start.</dd>
+          <dd>Shows your settings and today's times, or just the times.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Locking a channel</h2>
+      <p class="cmd-intro">Play undisturbed in a private lobby or community channel. Only the owner, and a community channel's Leaders, can still come in. Nobody can poke, start a chat with, move, kick or ban the people inside.</p>
       <div class="card">
-        <p class="muted">For a private lobby or your community channel, when you want to play without being disturbed. A locked channel shows [LOCKED] in its name and gets a hidden password so nobody else can walk in; anyone who somehow gets in is moved straight back out. A lock also ends on its own once the channel has been empty for 2 minutes.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!lock</code></dt>
-          <dd>Locks the channel you're in and protects everyone inside at that moment: nobody can poke them, message them first, move them, kick them or ban them (they can still reply if someone messages them first). Friend, Mandem, Lémön Crew and higher ranks can use it in any private lobby or community channel, but Associates can't. A community channel's Leader and Channel Admins can also lock that channel. It's refused in Entrance Hall, AFK, the public lobbies and spacers, if you're on your own in there, if the channel already has its own password or is already locked, if someone in it is in jail, or if you already have a lock running somewhere else.</dd>
+          <dd>Locks the channel you're in. You need at least one other person with you. For Friend, Mandem, Lémön Crew and higher ranks, plus a community channel's own Leader and Channel Admins.</dd>
 
           <dt><code class="cmd">!unlock</code> / <code class="cmd">!unlock &lt;channel&gt;</code></dt>
-          <dd>Ends the lock: the name and password go back to normal. Use it in the channel itself, or name the channel to end its lock from anywhere on the server. You can unlock a lock you started; in a community channel, its Leaders can end any lock there. Part of the name is enough — capitals, spaces and symbols like # don't matter — and if it matches more than one locked channel, the bot lists them so you can be more specific.<br><span class="cmd-example">Example: <code class="cmd">!unlock private lobby 2</code></span></dd>
+          <dd>Ends the lock on your channel, or on one you name, from anywhere. For whoever locked it, and a community channel's Leaders. An empty channel unlocks itself after 2 minutes.<br><span class="cmd-example">Example: <code class="cmd">!unlock private lobby 2</code></span></dd>
 
           <dt><code class="cmd">!rejoin</code></dt>
-          <dd>Moves you back into your locked channel if you stepped out on purpose (a dropped connection is put back automatically once you reconnect). You have 10 minutes before you lose your place. If whoever locked the channel isn't back within that time, the lock ends for everyone; if it's someone else who isn't back in time, they just lose their place and the lock carries on.</dd>
+          <dd>Puts you back in after you step out. You have 10 minutes, or you lose your place (if it's your lock, it ends). If your connection drops, you're put back automatically.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Sharing your screen</h2>
+      <p class="cmd-intro">Show your screen to your channel in a browser, for up to 10 people. Guests can only watch. You can't see each other's IP addresses: it goes through <a href="https://vdo.ninja" target="_blank" rel="noopener noreferrer">VDO.Ninja</a>, a free service for ages 16 and over.</p>
       <div class="card">
-        <p class="muted">Show your screen to your channel. It opens in a browser, with nothing to install, and up to 10 people can watch. Nobody sharing or watching can see anyone else's IP address: the picture goes through <a href="https://vdo.ninja" target="_blank" rel="noopener noreferrer">VDO.Ninja</a>, a free service that sits in the middle and asks that its users are 16 or over. Guests can watch but not share, and you can't start in a locked channel or in the few channels the bot doesn't sit in, such as AFK.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!screenshare</code></dt>
-          <dd>Send it in your private chat with the bot, and you get a link to your own page for sharing. Open it in Chrome, Edge or Firefox on a computer, press the green button and pick a window, a browser tab or your whole screen. A link to watch is then posted in the channel you're in. Leave the page open while you share. Everything in what you pick can be seen, pop-up messages included, so one window is safest. To show something else, press Switch window or tab; the link stays the same. For sound, use Chrome or Edge and leave the sound option on when you pick a window or tab: only that app or tab is heard. Your page says whether people can hear it, and Boost sound makes a quiet game louder for them. The whole screen has no sound, as it would include TeamSpeak. People watching can mute it, change its volume, drag a corner to resize it, or make it full screen. Don't pass your page's link on: anyone who has it can share as you.</dd>
+          <dd>
+            <ol>
+              <li>Open the link the bot sends you in Chrome, Edge or Firefox, on a computer.</li>
+              <li>Press the green button and pick a window, a browser tab or your whole screen.</li>
+              <li>The bot posts a link to watch in your channel. Keep your page open while you share.</li>
+            </ol>
+            For sound, share a window or tab from Chrome or Edge. Pop-ups in what you share can be seen too. Keep your page's link to yourself: anyone who has it can share as you.</dd>
 
           <dt><code class="cmd">!screenshare stop</code></dt>
-          <dd>Stops sharing. Pressing Stop sharing on your page, or closing it, does the same. The shorter <code class="cmd">!screen</code> works for both commands too.</dd>
+          <dd>Stops sharing. So does closing your page. <code class="cmd">!screen</code> is short for <code class="cmd">!screenshare</code>.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Sharing pictures</h2>
+      <p class="cmd-intro">Share a screenshot with your channel. Anyone with a picture's link can see it, until it's deleted a day later. Guests can't share.</p>
       <div class="card">
-        <p class="muted">Share a screenshot with your channel by pasting it on a web page. The bot posts a link to it straight away. Pictures are deleted a day after they're shared; until then, anyone with a picture's link can see it. They're kept on the server owner's own machine, not on a picture site. Guests can't share, and nor can anyone in a locked channel or in the few channels the bot doesn't sit in, such as AFK.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!pic</code></dt>
-          <dd>Send it in your private chat with the bot, and you get a link to your own page. Take a screenshot with Win+Shift+S, then press Ctrl+V there; you can also drag pictures onto the page or choose them. Keep the page open for next time: it works for 7 days, then send <code class="cmd">!pic</code> again. An animated GIF becomes a still picture. Don't pass your page's link on: anyone who has it can share pictures as you.</dd>
+          <dd>
+            <ol>
+              <li>Open the link the bot sends you. Your page works for 7 days.</li>
+              <li>Take a screenshot (Win+Shift+S) and press Ctrl+V on the page.</li>
+              <li>The bot posts a link to the picture in your channel.</li>
+            </ol>
+            Keep your page's link to yourself: anyone who has it can share as you.</dd>
 
           <dt><code class="cmd">!pic delete &lt;number&gt;</code></dt>
-          <dd>Takes one of your pictures down at once. Send this one in your private chat with the bot too. The number is in the bot's message in the channel. Your page also has a Delete button for each picture.</dd>
+          <dd>Deletes one of your pictures. The number is in the bot's message, or use the Delete button on your page.</dd>
         </dl>
       </div>
     </section>
@@ -193,105 +203,95 @@
     <section class="cmd-group">
       <h2>Coinflip</h2>
       <div class="card">
-        <p class="muted">The result always posts in your channel's chat, whether you typed it there or in your private chat with the bot. In the few channels the bot doesn't sit in, such as AFK, you'll get the result as a private message instead. Once every 10 seconds per person, and you can't play from a locked channel.</p>
         <dl class="cmd-list">
-          <dt><code class="cmd">!coinflip</code></dt>
-          <dd>Flips a coin and posts the result in your channel for everyone to see.</dd>
-
-          <dt><code class="cmd">!coinflip heads</code> / <code class="cmd">!coinflip tails</code></dt>
-          <dd>Calls it before the flip, so the bot can say whether you won.</dd>
+          <dt><code class="cmd">!coinflip</code> / <code class="cmd">!coinflip heads</code> / <code class="cmd">!coinflip tails</code></dt>
+          <dd>Flips a coin and posts the result in your channel. Call it to see if you win. Once every 10 seconds.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Trivia</h2>
+      <p class="cmd-intro">10 questions, 20 seconds each, played on a web page. The first right answer scores 2, a wrong one loses 1, and not answering costs nothing.</p>
       <div class="card">
-        <p class="muted">You get a game together in TeamSpeak, then play it on a web page: when the game starts, the bot sends each of you your own link to it. On your page you see each question with a countdown and four answers, and everyone's score, and you click an answer (or press 1 to 4). The first right answer scores 2 points and ends the question; a wrong one loses you 1 point, and not answering scores 0, so only answer when you think you know. A wrong answer turns red on your page only. Once someone gets it, everyone sees the right answer in green and the scores, and a banner says who got it first ("Too slow!" if you pressed just after them, which costs nothing). A game you finish below 0 takes points off your leaderboard total. When a new question comes up the page plays a short chime (you can switch it off). You can't start or join a game from a locked channel, and a game where only one person answered doesn't count on the leaderboard. When a game ends, press Play again on your page to open a new one on the same topic in the same channel: everyone there is invited, and the last game's players can join straight from their page.</p>
         <dl class="cmd-list">
-          <dt><code class="cmd">!trivia</code></dt>
-          <dd>Opens a 10-question game of mixed topics in the channel you're in, or joins one already running there. You're its host, and everyone else in the channel gets an invite to join. Once your game has started, it sends you your link again, from any channel.</dd>
-
-          <dt><code class="cmd">!trivia &lt;topic&gt;</code></dt>
-          <dd>Opens a game on one topic instead. If a game is already running in your channel, you join it, and the bot tells you if it's on a different topic. Capitals and spaces don't matter.<br><span class="cmd-example">Example: <code class="cmd">!trivia football</code></span></dd>
+          <dt><code class="cmd">!trivia</code> / <code class="cmd">!trivia &lt;topic&gt;</code></dt>
+          <dd>Opens a game in your channel, or joins the one there. During a game, <code class="cmd">!trivia</code> sends you your link again.<br><span class="cmd-example">Example: <code class="cmd">!trivia football</code></span></dd>
 
           <dt><code class="cmd">!trivia topics</code></dt>
-          <dd>Lists the topics: general, geography, history, science, games, movies, tv, anime, sport, football, basketball and cs (Counter-Strike: the pro scene, the games, maps and fun facts; <code class="cmd">!trivia cs2</code> and <code class="cmd">!trivia csgo</code> work too).</dd>
+          <dd>Lists the topics: general, geography, history, science, games, movies, tv, anime, sport, football, basketball and cs (Counter-Strike).</dd>
 
           <dt><code class="cmd">!trivia join</code></dt>
-          <dd>Joins the game in your channel; before it starts, everyone already in is told. You can also join after it's started: the bot sends you your link, and you start from the next question.</dd>
+          <dd>Joins the game in your channel, even after it's started.</dd>
 
           <dt><code class="cmd">!trivia start</code></dt>
-          <dd>Starts the game once everyone's in. Only the host (the person who opened it) can do this; if they leave first, the next person in takes over as host. A game nobody starts closes 1 minute after it's opened. Everyone then gets a link to their own page, mandem.arazez.com/trivia, and question 1 comes up 15 seconds later so everyone has time to open it. Keep it to yourself: anyone with your link can answer for you. You get 20 seconds per question.</dd>
+          <dd>Starts the game you opened. Do it within 1 minute, or it closes. Everyone gets their own link: keep yours to yourself, as anyone who has it can answer for you.</dd>
 
           <dt><code class="cmd">!trivia leave</code></dt>
-          <dd>Leaves the game, the same as Leave on your page. Before it starts, you're simply out. After that, your points so far still count, and the others play on.</dd>
+          <dd>Leaves the game. Your points so far still count.</dd>
 
           <dt><code class="cmd">!trivia top</code></dt>
-          <dd>Shows the all-time top 10 in chat. It's also on the <a href="leaderboards">Leaderboards</a> page.</dd>
+          <dd>Shows the top 10, also on <a href="leaderboards">Leaderboards</a>. A game only counts if at least two people answered.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Uno</h2>
+      <p class="cmd-intro">For 2 to 10 people, played on a web page. You have 60 seconds a turn; miss 3 in a row and you're out.</p>
       <div class="card">
-        <p class="muted">For 2 to 10 people. You get a game together in TeamSpeak, then play it on a web page: when the game starts, the bot sends each of you your own link to it. On your page you see the top card, everyone's card counts, whose turn it is with a countdown, the last few moves and your own cards, and you click a card to play it. You can't start or join a game from a locked channel. Leaving TeamSpeak doesn't take you out of the game, but miss 3 turns in a row and you're out. When it becomes your turn the page plays a short chime (you can switch it off), and you can press D to draw and P to pass. When a game ends, press Play again on your page to open a new one in the same channel: everyone there is invited, and the last game's players can join straight from their page.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!uno</code></dt>
-          <dd>Opens an Uno game for 2 to 10 people in the channel you're in, or joins one already open there. Once your game has started, it sends you your link again.</dd>
+          <dd>Opens a game in your channel, or joins the one there. During a game, it sends you your link again.</dd>
 
           <dt><code class="cmd">!uno join</code></dt>
-          <dd>Joins the open game before it starts. Nobody can join once it's under way.</dd>
+          <dd>Joins the game in your channel, before it starts.</dd>
 
           <dt><code class="cmd">!uno start</code></dt>
-          <dd>Starts the game once everyone's in — only the person who opened it can do this (if they leave first, the next person in the game takes over as host). A game nobody starts closes 1 minute after it's opened. Everyone then gets a link to their own page, mandem.arazez.com/uno. Keep it to yourself: anyone with your link can play your cards. You have 60 seconds per turn: if time runs out you draw a card.</dd>
+          <dd>Starts the game you opened. Do it within 1 minute, or it closes. Everyone gets their own link: keep yours to yourself, as anyone who has it can play your cards.</dd>
 
           <dt><code class="cmd">!uno quit</code></dt>
-          <dd>Leaves the game, the same as pressing Quit twice on your page (<code class="cmd">!uno leave</code> works too). It counts as a loss, but your cards still count toward whoever wins.</dd>
+          <dd>Leaves the game. Once it's started, that's a loss, and your cards still count for the winner.</dd>
 
           <dt><code class="cmd">!uno top</code></dt>
-          <dd>Shows the all-time top 10 in chat, with games won and lost and win rate. It's also on the <a href="leaderboards">Leaderboards</a> page.</dd>
+          <dd>Shows the top 10, also on <a href="leaderboards">Leaderboards</a>.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>Chess</h2>
+      <p class="cmd-intro">Played on <a href="https://lichess.org" target="_blank" rel="noopener noreferrer">Lichess</a>, a free chess website. No account needed. While you play, your names and a link to watch show in your channel and on this site.</p>
       <div class="card">
-        <p class="muted">Play chess against someone else on the server, on <a href="https://lichess.org" target="_blank" rel="noopener noreferrer">Lichess</a>, a free chess website with no adverts. The bot sets the game up and sends each of you a link, and you play in your browser on a proper board with clocks. Neither of you needs a Lichess account. You can't play from a locked channel.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!chess &lt;name&gt;</code> / <code class="cmd">!chess &lt;name&gt; &lt;minutes&gt;</code> / <code class="cmd">!chess &lt;name&gt; &lt;minutes&gt;+&lt;seconds&gt;</code></dt>
-          <dd>Challenges someone who's online. Each of you gets 10 minutes on the clock, or put the minutes after the name (1 to 60) for a quicker or longer game. Add a + and the seconds (0 to 60) to get time back after every move. Part of the name is enough. They have 1 minute to answer, or the challenge lapses and you're told. You can only have one challenge waiting at a time.<br><span class="cmd-example">Example: <code class="cmd">!chess Bob 1+1</code> is bullet: 1 minute each, plus 1 second a move</span></dd>
+          <dd>Challenges someone online, who has 1 minute to answer. You get 10 minutes each unless you pick 1 to 60. The seconds (0 to 60) are added after every move.<br><span class="cmd-example">Example: <code class="cmd">!chess Bob 3+2</code> is 3 minutes each, plus 2 seconds a move</span></dd>
 
-          <dt><code class="cmd">!chess accept</code></dt>
-          <dd>Accepts a challenge sent to you. You each get a link for your colour, and white moves first. If you haven't both opened your links within an hour, the game is off. The first time two people play each other, the bot picks white at random; after that you take turns. Once you've both joined, the bot posts a link to watch in your channel's chat, if anyone else is there, and the game shows on this site and its <a href="live">Live now</a> page with both your names until it ends (not while either of you is in a locked channel). When the game ends, the bot tells whichever of you is online and updates your ratings, usually within a minute.</dd>
-
-          <dt><code class="cmd">!chess decline</code></dt>
-          <dd>Turns down a challenge sent to you.</dd>
+          <dt><code class="cmd">!chess accept</code> / <code class="cmd">!chess decline</code></dt>
+          <dd>Answers a challenge. If you accept, you each get a link to play: open it within an hour, or the game is off.</dd>
 
           <dt><code class="cmd">!chess cancel</code></dt>
           <dd>Takes back your challenge before it's answered.</dd>
 
           <dt><code class="cmd">!chess top</code></dt>
-          <dd>Shows the top 10 by rating in chat, with games won, drawn and lost. Everyone starts at 800, like a beginner on chess.com, and a win takes points from the loser: more for beating someone rated higher, fewer for someone rated lower. You're on it after your first game. It's also on the <a href="leaderboards">Leaderboards</a> page.</dd>
+          <dd>Shows the top 10 by rating, also on <a href="leaderboards">Leaderboards</a>. Everyone starts at 800.</dd>
         </dl>
       </div>
     </section>
 
     <section class="cmd-group">
       <h2>For community channel leaders</h2>
+      <p class="cmd-intro">For a community channel's Community Leader and Channel Admins. Send these while you're in that channel.</p>
       <div class="card">
-        <p class="muted">Only for a community channel's Community Leader or Channel Admin. Run these from inside your channel. Leaders can also end a lock in their channel that someone else started, with <code class="cmd">!unlock &lt;channel&gt;</code>. If nobody online matches the name you give to <code class="cmd">!role</code>, the bot searches everyone who's ever used the server by the name they last used, and tells you when they were last on so you can check it's the right person. If more than one matches, give their TeamSpeak unique ID instead — get yours with <code class="cmd">!whoami</code> — to pick the exact account.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!role add &lt;name&gt; &lt;member|admin&gt;</code></dt>
-          <dd>Makes someone a Member or Channel Admin of your channel, and lets them in. Only the server owner can make someone a Community Leader.<br><span class="cmd-example">Example: <code class="cmd">!role add Bob member</code></span></dd>
+          <dd>Makes someone a Member or Channel Admin, and lets them in. It works for people who are offline too. If several match, use their TeamSpeak ID (from <code class="cmd">!whoami</code>).<br><span class="cmd-example">Example: <code class="cmd">!role add Bob member</code></span></dd>
 
           <dt><code class="cmd">!role remove &lt;name&gt;</code></dt>
-          <dd>Takes someone's role in your channel away, so they're a guest again.</dd>
+          <dd>Takes someone's role away. Only the server owner can change a Community Leader's.</dd>
 
           <dt><code class="cmd">!pull &lt;name&gt;</code></dt>
-          <dd>Brings someone into your channel from wherever they are on the server (except AFK). It won't pull anyone into a locked channel — unlock it first. A Community Leader in their own channel can't be pulled out.</dd>
+          <dd>Brings someone into your channel from anywhere except AFK or a locked channel. It won't work while your own channel is locked.</dd>
         </dl>
       </div>
     </section>

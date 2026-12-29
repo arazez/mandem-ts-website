@@ -17,6 +17,7 @@
   --gold-dim: #ffd16614;
   --shadow: #000a;
   --divider: #ffffff0d;
+  --line-strong: color-mix(in srgb, var(--text-dim) 28%, var(--bg-card));
   color-scheme: dark;
 }
 
@@ -673,6 +674,12 @@ a.callout:hover { background: var(--green-hover); }
 .muted { color: var(--text-dim); }
 .small { font-size: 0.85rem; }
 
+/* Naming real fonts stops browsers shrinking code to 13px, which they do for plain "monospace". */
+code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 0.9em;
+}
+
 code.cmd {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -894,34 +901,120 @@ details.faq {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 0.9rem 1.1rem;
-  margin-bottom: 0.7rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
 }
 
 details.faq summary {
   cursor: pointer;
+  font-size: 1.05rem;
   font-weight: 600;
 }
 
 details.faq[open] summary { margin-bottom: 0.6rem; color: var(--orange); }
-details.faq p, details.faq ol, details.faq ul { margin: 0 0 0.6rem; }
+details.faq p, details.faq ol, details.faq ul { margin: 0 0 0.75rem; line-height: 1.6; }
+details.faq > :last-child, details.faq > :last-child > :last-child { margin-bottom: 0; }
+details.faq ol { padding-left: 1.4rem; }
+details.faq li { margin-bottom: 0.3rem; }
+details.faq li::marker { color: var(--orange); font-weight: 600; }
 
 /* Commands */
-.cmd-group { margin-bottom: 2rem; }
+/* Three levels, so the page can be scanned: the category (title and intro,
+   outside the box), the command (largest text in the box), what it does. */
+.cmd-group { margin-bottom: 3rem; }
+
+.cmd-intro {
+  margin: -0.35rem 0 1rem;
+  padding-left: calc(4px + 0.7rem); /* lines up with the title's text */
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.cmd-note {
+  margin: 1.5rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.cmd-note + .cmd-note { margin-top: 0.5rem; padding-top: 0; border-top: 0; }
+
+.cmd-tips {
+  margin: 0.6rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.cmd-tips code { color: var(--text); }
 
 dl.cmd-list { margin: 0; }
 
+/* A command and its description touch, with the space inside them, so the
+   hover tint covers both as one block from line to line. They reach as far
+   out as the glow (.cmd-flash). */
+dl.cmd-list dt,
+dl.cmd-list dd {
+  margin: 0 -0.75rem;
+  padding: 0 0.75rem;
+  transition: background-color 0.15s;
+}
+
 dl.cmd-list dt {
-  margin-top: 0.9rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
+  color: var(--text-dim);
+}
+
+@media (hover: hover) {
+  dl.cmd-list dt:hover,
+  dl.cmd-list dt:has(+ dd:hover),
+  dl.cmd-list dt:hover + dd,
+  dl.cmd-list dd:hover { background-color: color-mix(in srgb, var(--orange) 4%, transparent); }
+}
+
+/* Each command wraps as a whole, never in the middle, if it fits a line. */
+dl.cmd-list dt code.cmd {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.1rem 0;
+  padding: 0.15rem 0.55rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
-dl.cmd-list dt:first-child { margin-top: 0; }
+/* The part you fill in, such as <name> */
+.cmd-arg { color: var(--text-dim); font-weight: 400; }
 
 dl.cmd-list dd {
-  margin: 0.25rem 0 0;
-  color: var(--text-dim);
+  padding-top: 0.35rem;
+  padding-bottom: 1.5rem;
+  color: color-mix(in srgb, var(--text) 80%, var(--text-dim));
+  line-height: 1.6;
 }
+
+/* The first and last showing (assets/admin.js hides some): the card's own
+   padding makes the space there. */
+dl.cmd-list dt:first-child,
+dl.cmd-list dt.first-shown {
+  margin-top: -0.75rem;
+  padding-top: 0.75rem;
+  border-top: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+dl.cmd-list dd:last-child,
+dl.cmd-list dd.last-shown {
+  margin-bottom: -0.75rem;
+  padding-bottom: 0.75rem;
+  border-radius: 0 0 10px 10px;
+}
+
+dl.cmd-list dd ol { margin: 0 0 0.6rem; padding-left: 1.4rem; }
+dl.cmd-list dd li { margin-bottom: 0.3rem; }
+dl.cmd-list dd li::marker { color: var(--orange); font-weight: 600; }
 
 .site-footer .contact-links { margin: 0.75rem 0 1rem; }
 
@@ -983,17 +1076,18 @@ a.callout-plain:hover { border-color: var(--orange); }
   --border: #d9dde3;
   --text: #15171c;
   --text-dim: #555b66;
-  --orange: #c05200;
-  --orange-hover: #a54600;
+  --orange: #a84800;
+  --orange-hover: #8f3d00;
   --orange-dim: #ff7a1a1f;
   --green: #177a43;
-  --focus: #c05200;
+  --focus: #a84800;
   --green-dim: #1a9e5514;
   --green-hover: #1a9e5524;
   --gold: #8a5a00;
   --gold-dim: #ffc4331f;
   --shadow: #0003;
   --divider: #0000000f;
+  --line-strong: color-mix(in srgb, var(--text-dim) 28%, var(--bg-card));
   color-scheme: light;
 }
 
@@ -1010,18 +1104,40 @@ a.callout-plain:hover { border-color: var(--orange); }
 
 .theme-toggle:hover { color: var(--text); border-color: var(--orange); }
 
-/* Commands: a faint line between each command and the next */
-dl.cmd-list dt:not(:first-child) {
-  border-top: 1px solid var(--divider);
-  padding-top: 0.9rem;
+/* Glow around a command picked in the side index (assets/commands.js) */
+.cmd-group .card { position: relative; }
+
+.cmd-flash {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  border: 1px solid var(--orange);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--orange) 9%, transparent);
+  pointer-events: none;
+  animation: cmd-flash 0.8s ease-out both;
 }
 
-dl.cmd-list dd { padding-bottom: 0.2rem; }
+@keyframes cmd-flash {
+  0% { opacity: 0; transform: scale(0.985); }
+  15%, 50% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-flash { animation-name: cmd-flash-still; }
+}
+
+@keyframes cmd-flash-still {
+  0%, 100% { opacity: 0; }
+  15%, 50% { opacity: 1; }
+}
 
 .cmd-example {
-  display: inline-block;
-  margin-top: 0.3rem;
-  font-size: 0.85rem;
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--text-dim);
+  font-size: 0.9rem;
 }
 
 /* Wider layout for the Commands page, with the side index */
@@ -1034,13 +1150,54 @@ main.docs {
   align-items: start;
 }
 
-#commands [id] { scroll-margin-top: 5rem; }
+#commands [id],
+details.faq { scroll-margin-top: 5rem; }
+
+#commands.searching { min-height: 100vh; }
+
+/* Search box above the side index: stays put while the index scrolls */
+.cmd-search-box {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding: 3px 3px 0.75rem;
+}
+
+.cmd-search {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem; /* under 16px, iPhones zoom in on tap */
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+}
+
+.cmd-search::placeholder { color: var(--text-dim); opacity: 1; }
+
+.cmd-search:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.cmd-found {
+  margin: 0.4rem 0 0;
+  color: var(--text-dim);
+}
+
+.cmd-found:empty { display: none; }
+
+.to-top { display: none; }
 
 .toc {
   position: sticky;
   top: 4.5rem;
   max-height: calc(100vh - 5.5rem);
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
   font-size: 0.88rem;
 }
 
@@ -1089,6 +1246,35 @@ main.docs {
   .toc {
     position: static;
     max-height: none;
+    overflow: visible;
+  }
+
+  .cmd-search-box { position: static; padding: 0 0 0.75rem; }
+
+  .to-top {
+    display: block;
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    min-height: 44px;
+    padding: 0 1rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    box-shadow: 0 4px 16px var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s, visibility 0.15s;
+  }
+
+  .to-top.show { opacity: 1; visibility: visible; }
+
+  .toc-box {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -1109,7 +1295,14 @@ main.docs {
   margin: 0.35rem 0 0.5rem;
 }
 
+/* Read out by screen readers only: the page's intro says what the tags mean. */
 .who-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1119,7 +1312,7 @@ main.docs {
 }
 
 .role-pill {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   white-space: nowrap;
   font-weight: 600;
   border: 1px solid var(--border);
@@ -1127,22 +1320,13 @@ main.docs {
   padding: 0.05rem 0.65rem;
 }
 
-.role-owner {
-  color: var(--orange);
-  border-color: var(--orange);
-  background: var(--orange-dim);
-}
+/* Quiet, as nearly every command has it; Super Admin stands out instead. */
+.role-owner { color: var(--text-dim); }
 
 .role-super-admin {
   color: var(--gold);
   border-color: var(--gold);
   background: var(--gold-dim);
-}
-
-dl.cmd-list dt.first-shown {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
 }
 
 .role-empty { margin-bottom: 2rem; }
@@ -1299,67 +1483,6 @@ code.cmd.copyable:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .lemon-banner { animation: none; }
-}
-
-/* Home page corner card for the bot tour (shown by assets/home.js until its end date) */
-.tour-card {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 40;
-  width: 13.5rem;
-  background: var(--bg-card);
-  border: 1px solid var(--orange);
-  border-radius: 14px;
-  box-shadow: 0 12px 32px -8px var(--shadow);
-  animation: tour-card-in 0.4s ease-out;
-}
-
-.tour-card-link {
-  display: grid;
-  gap: 0.35rem;
-  padding: 1rem 1.1rem 1.05rem;
-  color: var(--text);
-  text-decoration: none;
-  border-radius: 14px;
-}
-
-.tour-card-link:hover { background: var(--orange-dim); }
-.tour-card-icon { font-size: 1.8rem; line-height: 1; }
-.tour-card-link strong { color: var(--orange); padding-right: 1.5rem; }
-.tour-card-text { color: var(--text-dim); font-size: 0.88rem; line-height: 1.4; }
-.tour-card-go { color: var(--orange); font-weight: 600; font-size: 0.92rem; }
-
-.tour-card-close {
-  position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 1.3rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.tour-card-close:hover { color: var(--text); background: var(--divider); }
-
-@keyframes tour-card-in {
-  from { opacity: 0; transform: translateY(1rem); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (max-width: 480px) {
-  .tour-card { right: 1rem; bottom: 1rem; width: 11.5rem; }
-  .tour-card-text { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tour-card { animation: none; }
 }
 
 /* ---- Uno page (uno.html, assets/uno.js) ----

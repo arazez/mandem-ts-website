@@ -1,7 +1,8 @@
 // Supporters page: donation window, goal bar, donate buttons, thresholds and
-// the supporter list. Data: donations.json and perks.json via assets/data.js.
-import { loadDonations, loadPerks } from "./data.js";
-import { el, link, fill, loadFailed, formatMoney, perkChips, updatedNote } from "./ui.js";
+// the supporter list. Data: donations.json via assets/data.js. Who has which
+// perks is on the Perks page only.
+import { loadDonations } from "./data.js";
+import { el, link, fill, loadFailed, formatMoney, updatedNote } from "./ui.js";
 import { donationStatus, lastOpenDay, openingDay } from "./donation-state.js";
 import { formatDateOnly } from "./time.js";
 
@@ -135,14 +136,14 @@ function renderPerks(d) {
   const rate = $("perkRate");
   const ratePerks = [
     ["🖼️", "1 week of control over the TeamSpeak banner photo", "What's the banner?",
-      "The banner is the image shown on the right in the channel details page, visible to everyone on the server. You pick the photo."],
+      "The image on the right in the channel details page, which everyone can see."],
     ["💬", "1 week of control over the TeamSpeak modal", "What's a modal?",
-      "A modal is the pop-up message box that appears in the middle of everyone's screen when they connect to the server. They have to dismiss it before carrying on. You choose what it says, up to 200 characters."]
+      "The pop-up message everyone sees when they connect. You choose what it says, up to 200 characters."]
   ];
   const rules = [
-    "Once your week starts, nobody can interrupt it. The one exception: an important service modal from the owner can interrupt your modal. Your week pauses while it's up and carries on once it's gone, so you lose no time.",
-    "It can't be paused or resumed: it runs for the full week, then ends.",
-    "Banner and modal are separate, so you can use each one on its own."
+    "Your week starts when you tell the bot, and you can't pause it.",
+    "An important service modal from the owner can interrupt your modal. Your week pauses, then picks up where it left off.",
+    "Banner and modal weeks are separate."
   ];
 
   fill(rate,
@@ -160,7 +161,7 @@ function renderPerks(d) {
   fill($("perkUnlocks"),
     ...[
       [d.adminMinimum, "🛡️ Server admin", "Level at the owner's discretion"],
-      [d.muteMinimum, "🔇 1-hour mute on any user", "Once every 6 months. Non-rolling, so unused ones don't carry over"]
+      [d.muteMinimum, "🔇 1-hour mute on any user", "Used before April, it comes back once, on 1 April. Unused ones don't carry over"]
     ].map(([amt, title, detail]) =>
       el("div", "unlock-card", el("span", "unlock-amount", unlockAmount(amt)),
         el("span", "unlock-title", title), el("span", "unlock-detail", detail)))
@@ -191,40 +192,21 @@ function levelRank(level) {
   return i === -1 ? LEVEL_ORDER.length : i;
 }
 
-// Supporter list. Each card also shows perks still to use, matched by name
-// (ignoring case) against perks.json. Names only in perks.json still get a
-// card, so nobody is silently hidden.
-function renderDonors(d, perks) {
-  const byName = new Map();
-  (perks ? perks.perks : []).forEach((p) => byName.set(p.name.toLowerCase(), p));
-  const hasPerks = byName.size > 0;
-
+// Supporter list: names and server ranks.
+function renderDonors(d) {
   $("thanksIntro").textContent =
     "Massive thanks to everyone who's chipped in to keep the server running. " +
     "Donors of " + formatMoney(d.adminMinimum, d.currency) + "+ are gifted server admin, " +
-    "the level at the owner's discretion." +
-    (hasPerks ? " Tags under a name are perks they still have to use." : "");
+    "the level at the owner's discretion.";
 
-  const cards = d.donors.map((donor) => {
-    const key = donor.name.toLowerCase();
-    const p = byName.get(key);
-    byName.delete(key);
-    return { name: donor.name, level: donor.level, perks: p };
-  });
-  byName.forEach((p) => cards.push({ name: p.name, level: null, perks: p }));
   // Highest rank first; ties keep the file's order.
-  cards.sort((a, b) => levelRank(a.level) - levelRank(b.level));
-
-  fill($("donorList"), ...cards.map((c) =>
-    el("li", null, c.name,
-      c.level && " ", c.level && el("span", "amt", "🛡️ " + c.level),
-      c.perks && perkChips(c.perks))));
-
-  $("perksLeftUpdated").textContent = hasPerks ? updatedNote("Perks last updated", perks.lastUpdated) : "";
+  const donors = [...d.donors].sort((a, b) => levelRank(a.level) - levelRank(b.level));
+  fill($("donorList"), ...donors.map((donor) =>
+    el("li", null, donor.name, donor.level && " ", donor.level && el("span", "amt", "🛡️ " + donor.level))));
 }
 
 try {
-  const [donations, perks] = await Promise.all([loadDonations(), loadPerks()]);
+  const donations = await loadDonations();
   if (donations.status !== "ok") {
     $("statusBanner").className = "banner closed";
     $("bannerTitle").textContent = "Couldn't load the latest donation info";
@@ -232,7 +214,7 @@ try {
     fill($("thanksCard"), loadFailed());
   } else {
     const d = donations.data;
-    renderDonors(d, perks.status === "ok" ? perks.data : null);
+    renderDonors(d);
     renderPerks(d);
     render(d);
     setInterval(() => render(d), 1000);

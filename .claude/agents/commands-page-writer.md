@@ -28,9 +28,12 @@ Admin page rules:
 
 Both pages:
 - If you can't tell which page a command belongs on, leave it out and list it under "Unsure" in your reply. Don't guess.
-- Plain, friendly language for users who aren't technical. Short descriptions.
+- Plain, friendly language for users who aren't technical.
+- Keep it short (owner's request, 2026-12-29): one or two sentences per command, three at most, and at most three in a section's intro. Say what the command does and the one thing people get wrong. Leave out anything the bot or its page tells people at the time (refusals, countdowns, buttons), reasons, and rare cases. Say a thing once per section.
+- Edit only what changed. Don't rewrite the rest or make it longer.
 - No duplicate commands: never repeat the command itself as an example. Add an example only when it shows something the syntax line doesn't (a picture address, message text, a date format), as <span class="cmd-example">Example: <code class="cmd">...</code></span>.
-- Owner's rulings that override the bot's guide: a modal is up to 200 characters; wherever the modal is described, say an important service modal from the owner can interrupt it, pausing the holder's week, which picks up where it left off once the service modal is gone.
+- Owner's rulings that override the bot's guide: a modal is up to 200 characters; once in each place the modal is described, say an important service modal from the owner can interrupt it, pausing the holder's week, which picks up where it left off once the service modal is gone.
+- A section's intro goes in <p class="cmd-intro"> between its <h2> and its card, never inside the card. A note after the commands is <p class="cmd-note"> at the end of the card.
 - The side index is built by assets/commands.js from each section's <h2> and <dt>. Keep that structure; don't write an index by hand.
 - Link to other pages without ".html" (href="perks", "live", "leaderboards"), like the rest of the site.
 - Never show per-person donation amounts or TeamSpeak unique IDs, not even example ones.
