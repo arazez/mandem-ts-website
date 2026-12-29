@@ -163,6 +163,7 @@ code.addr {
   gap: 0.5rem;
   padding: 0.9rem 1.6rem;
   border-radius: 10px;
+  font-family: inherit; /* buttons don't take the page's font by themselves */
   font-weight: 600;
   font-size: 1.05rem;
   text-decoration: none;
@@ -1818,26 +1819,40 @@ code.cmd.copyable:focus-visible {
 /* Sharing pictures (pic.html) and looking at one (picture.html). */
 .pic-zone { text-align: center; padding: 3rem 1.5rem; border: 2px dashed var(--border); }
 .dragging .pic-zone { border-color: var(--orange); background: var(--orange-dim); }
-.pic-big { margin: 0 0 0.4rem; font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-/* Pictures waiting to be sent, and who gets them. */
-.pic-tray { padding: 1.5rem; }
+.pic-big { margin: 0 0 0.6rem; font-size: 1.8rem; font-weight: 800; }
+.pic-big kbd { display: inline-block; padding: 0 0.6rem; border: 1px solid var(--line-strong); border-bottom-width: 4px; border-radius: 8px; background: var(--bg); font: inherit; font-size: 1.5rem; }
+.pic-zone .muted { max-width: 34rem; margin: 0 auto 1.5rem; }
+
+/* The page's own buttons: one bright, the rest quiet. */
+.pic-go, .pic-post, .pic-quiet, .pic-person { font: inherit; cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease; }
+.pic-go, .pic-go:focus-visible, .pic-post, .pic-post:focus-visible, .pic-person, .pic-person:focus-visible { border-radius: 10px; }
+.pic-go { padding: 0.7rem 1.4rem; border: 0; background: var(--orange); color: var(--bg); font-weight: 600; overflow-wrap: anywhere; }
+.pic-go:hover:not(:disabled) { background: var(--orange-hover); }
+.pic-go:disabled { background: var(--border); color: var(--text-dim); cursor: default; }
+.pic-quiet { padding: 0.4rem 0.6rem; border: 0; border-radius: 8px; background: none; color: var(--text-dim); font-weight: 600; }
+.pic-quiet:hover:not(:disabled) { background: var(--divider); color: var(--text); }
+.pic-quiet:disabled { opacity: 0.5; cursor: default; }
+.pic-delete:hover:not(:disabled) { color: #e53935; }
+
+/* Pictures waiting to be sent, beside who gets them. */
+.pic-tray { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; align-items: start; }
 .dragging .pic-tray { border-color: var(--orange); }
 .pic-tray h2 { margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
-.pic-tray .btn { min-width: 0; padding: 0.6rem 1.2rem; font-size: 1rem; overflow-wrap: anywhere; }
-.pic-go { background: var(--orange); color: var(--bg); }
-.pic-go:hover:not(:disabled) { background: var(--orange-hover); }
-.pic-previews { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0 0 1rem; }
-.pic-preview { position: relative; }
-.pic-preview img { display: block; max-width: 100%; max-height: 12rem; border: 1px solid var(--border); border-radius: 8px; }
-.pic-preview:not(:only-child) img { max-height: 7rem; }
+.pic-tray .pic-message { margin: 0; text-align: left; }
+.pic-tray .progress-bar { margin: 0 0 1rem; }
+.pic-shots { display: grid; gap: 0.6rem; justify-items: center; }
+.pic-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.8rem; width: 100%; }
+.pic-preview { position: relative; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); overflow: hidden; }
+.pic-preview img { display: block; max-width: 100%; max-height: 26rem; }
+.pic-preview:not(:only-child) img { max-height: 9rem; }
+.pic-remove, .pic-remove:focus-visible { border-radius: 999px; }
 .pic-remove {
   position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
+  top: 0.5rem;
+  right: 0.5rem;
   width: 2rem;
   height: 2rem;
   border: 0;
-  border-radius: 999px;
   background: #000c;
   color: #fff;
   font: inherit;
@@ -1845,42 +1860,55 @@ code.cmd.copyable:focus-visible {
   cursor: pointer;
 }
 .pic-remove:hover:not(:disabled) { background: #e53935; }
-.pic-choices { display: grid; gap: 1rem; margin: 1.2rem 0 0; }
-.pic-choices[hidden], .pic-search[hidden], .pic-message[hidden] { display: none; }
-.pic-choice { margin: 0; display: grid; gap: 0.8rem; justify-items: start; padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-alt); }
-.pic-choice > div:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.pic-choice-channel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.pic-choices { display: grid; gap: 1rem; }
+.pic-choices[hidden], .pic-search[hidden], .pic-message[hidden], .pic-foot[hidden], .pic-quiet[hidden] { display: none; }
+
+.pic-post { display: grid; gap: 0.1rem; width: 100%; padding: 0.8rem 1.1rem; border: 1px solid var(--orange); background: var(--orange); color: var(--bg); text-align: left; overflow-wrap: anywhere; }
+.pic-post strong { font-size: 1.1rem; font-weight: 600; }
+.pic-post span { font-size: 0.92rem; }
+.pic-post:hover:not(:disabled) { border-color: var(--orange-hover); background: var(--orange-hover); }
+.pic-post.quiet { border-color: var(--line-strong); background: none; color: var(--text); }
+.pic-post.quiet span { color: var(--text-dim); }
+.pic-post.quiet:hover:not(:disabled) { border-color: var(--orange); background: none; }
+.pic-post:disabled { opacity: 0.5; cursor: default; }
+
+.pic-or { display: flex; align-items: center; gap: 0.8rem; margin: 0; color: var(--text-dim); }
+.pic-or::before, .pic-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .pic-search {
   width: 100%;
-  max-width: 22rem;
   font: inherit;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-card);
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
   color: var(--text);
 }
-.pic-people { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; max-height: 16rem; overflow-y: auto; padding: 0.3rem; margin: -0.3rem; }
+.pic-search:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pic-people { display: grid; gap: 1rem; max-height: 22.5rem; overflow-y: auto; padding: 4px; margin: -4px; }
 .pic-people p { margin: 0; }
-.pic-person {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  max-width: 100%;
-  font: inherit;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-card);
-  color: var(--text);
-  cursor: pointer;
-}
+.pic-people h3 { margin: 0 0 0.4rem; font-size: 0.88rem; font-weight: 600; color: var(--text-dim); }
+.pic-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: 0.4rem; }
+.pic-person { display: flex; align-items: center; gap: 0.7rem; min-width: 0; padding: 0.45rem 0.6rem; border: 1px solid var(--border); background: var(--bg-alt); color: var(--text); text-align: left; }
 .pic-person:hover:not(:disabled) { border-color: var(--orange); }
-.pic-person.on { border-color: var(--orange); background: var(--orange-dim); font-weight: 600; }
+.pic-person.on { border-color: var(--orange); background: var(--orange-dim); }
 .pic-person:disabled { opacity: 0.6; cursor: default; }
-.pic-tick { color: var(--orange); font-weight: 800; width: 0.8rem; text-align: center; }
-.pic-name { overflow-wrap: anywhere; text-align: left; }
-.pic-here { font-size: 0.8rem; font-weight: 400; color: var(--text-dim); white-space: nowrap; }
+.pic-badge { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: var(--border); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; }
+.pic-person.on .pic-badge { background: var(--orange); color: var(--bg); }
+.pic-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.pic-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.pic-count { flex: 1 1 9rem; font-size: 0.92rem; }
+
+/* What became of the last ones. */
+.pic-said { scroll-margin: 5rem 0 1rem; margin: 0 0 1rem; padding: 0.8rem 1.1rem; border: 1px solid; border-radius: 10px; font-weight: 600; overflow-wrap: anywhere; }
+.pic-said.good { color: var(--green); background: var(--green-dim); }
+.pic-said.bad { color: #e53935; background: #e5393514; }
+@media (max-width: 760px) {
+  .pic-tray { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding: 1.1rem; }
+  .pic-preview img { max-height: 14rem; }
+  .pic-people { max-height: none; }
+  .pic-foot { position: sticky; bottom: -1px; padding-bottom: 0.8rem; background: var(--bg-card); }
+  .pic-foot .pic-go { width: 100%; }
+}
 .pic-message { margin: 0.9rem 0 0; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
 .pic-message.good { color: var(--green); }
 .pic-message.bad { color: #e53935; }
@@ -1892,12 +1920,14 @@ code.cmd.copyable:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg-card);
 }
-.pic-list .btn { min-width: 0; padding: 0.4rem 1rem; font-size: 0.95rem; }
+.pic-list li > div { display: grid; flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.pic-list a { justify-self: start; font-weight: 600; }
+.pic-list .muted { font-size: 0.92rem; }
 .picture-frame { overflow: auto; text-align: center; }
 .picture-full { max-width: 100%; border-radius: 8px; cursor: zoom-in; }
 .picture-full.actual { max-width: none; cursor: zoom-out; }

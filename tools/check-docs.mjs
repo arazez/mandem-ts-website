@@ -1,10 +1,12 @@
 // Checks the agent-facing docs. Run: node tools/check-docs.mjs
 // Fails when CLAUDE.md is over budget, an "(expires YYYY-MM-DD)" date has
 // passed, a file named in backticks is missing, any tracked text file holds
-// control or zero-width characters, or commands.html or admin.html is out of
+// control or zero-width characters, a page names an old ?v= of a file it
+// uses, or commands.html or admin.html is out of
 // date with the bot's command guide. Never edits anything, except:
 //   --stamp  record the bot guide's current fingerprint in both pages
 //            (run after the commands-page-writer agent rebuilds them)
+//   --versions  update the ?v= fingerprints of the files a page names
 //   --hook   for the SessionStart hook: print problems as a reminder, always exit 0
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -72,6 +74,20 @@ for (const file of tracked) {
       }
     }
   });
+}
+
+// Browsers keep each file for 10 minutes, so a page can run its new script with
+// an old stylesheet. A page that names a file as "assets/x.css?v=<fingerprint>"
+// always gets the pair that belongs together.
+for (const file of tracked.filter((f) => f.endsWith(".html"))) {
+  const page = readFileSync(file, "utf8");
+  const fresh = page.replace(/(assets\/[\w-]+\.(?:css|js))\?v=\w*/g, (_, asset) =>
+    asset + "?v=" + createHash("sha256").update(readFileSync(asset, "utf8").replace(/\r\n/g, "\n")).digest("hex").slice(0, 8));
+  if (fresh === page) continue;
+  if (process.argv.includes("--versions")) {
+    writeFileSync(file, fresh);
+    console.log(`${file}: file versions updated`);
+  } else problems.push(`${file}: a stylesheet or script it names has changed. Run node tools/check-docs.mjs --versions`);
 }
 
 // Command pages vs the bot's guide. Read only; skipped where the bot repo

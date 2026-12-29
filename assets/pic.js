@@ -20,12 +20,13 @@ const root = document.getElementById("pic");
 const lead = document.getElementById("picLead");
 
 const PEOPLE_MS = 10_000; // how often the list of who's online is brought up to date
+const TOUCH = window.matchMedia("(pointer: coarse)").matches; // a phone: nothing to paste with
 const SEARCH_FROM = 9;    // people online before the list gets a search box
 
 let page = null;     // whose page this is and their pictures, from the bot
 let sending = null;  // { at, of, percent } while pictures are on their way
 let message = null;  // { good, text }: what became of the last ones
-let waiting = [];    // pictures not sent yet: { blob, url }
+let waiting = [];    // pictures not sent yet: { blob, url, image }
 let online = null;   // the bot's { message, channel, people }
 const picked = new Map(); // id → nickname of the people chosen
 const recent = new Set(); // ids sent to from this page, listed first next time
@@ -100,7 +101,10 @@ async function add(files) {
   for (const file of files) {
     try {
       const blob = await prepare(file);
-      waiting.push({ blob, url: URL.createObjectURL(blob) });
+      const url = URL.createObjectURL(blob);
+      const image = el("img");
+      image.src = url;
+      waiting.push({ blob, url, image });
     } catch (error) {
       message = { good: false, text: error.message };
     }
@@ -162,6 +166,7 @@ async function sendAll(people) {
     (to || []).forEach((id) => recent.add(id));
   } else if (problem) message = { good: false, text: problem };
   render();
+  root.querySelector(".pic-said")?.scrollIntoView({ block: "nearest" }); // on a phone it can be off the screen
   if (waiting.length) refreshPeople();
 }
 
@@ -211,12 +216,15 @@ const button = (className, text, onClick) => {
   return made;
 };
 const picker = {
-  channel: button("btn pic-go", "", () => sendAll(null)),
-  people: button("btn pic-go", "", () => picked.size && sendAll(new Map(picked))),
-  channelName: el("strong"),
-  channelCount: el("span", "muted"),
+  channel: button("pic-post", null, () => sendAll(null)),
   search: el("input", "pic-search"),
   list: el("div", "pic-people"),
+  count: el("span", "muted"),
+  clear: button("pic-quiet", "Clear", () => {
+    picked.clear();
+    renderPicker();
+  }),
+  people: button("pic-go", "", () => picked.size && sendAll(new Map(picked))),
   problem: el("p", "pic-message bad"),
 };
 picker.search.type = "search";
@@ -237,18 +245,21 @@ picker.search.addEventListener("keydown", (e) => {
 picker.list.setAttribute("role", "group");
 picker.list.setAttribute("aria-label", "People online");
 picker.problem.setAttribute("role", "status");
+picker.foot = el("div", "pic-foot", el("div", "pic-count", picker.count, " ", picker.clear), picker.people);
 picker.choices = el("div", "pic-choices",
-  el("section", "pic-choice pic-choice-channel", el("div", null, picker.channelName, picker.channelCount), picker.channel),
-  el("section", "pic-choice", el("div", null, el("strong", null, "Only people you pick"), el("span", "muted", "The bot messages each of them the picture. Anyone in a locked channel isn't listed.")),
-    picker.search, picker.list, picker.people));
+  picker.channel,
+  el("p", "pic-or", "or only people you pick"),
+  picker.search, picker.list, picker.foot);
 picker.root = el("div", null, picker.problem, picker.choices);
+
+const GROUPS = ["Sent to before", "In your channel", "Elsewhere on the server"];
+const groupOf = (p) => recent.has(p.id) ? 0 : p.here ? 1 : 2;
 
 function matches() {
   const typed = picker.search.value.trim().toLowerCase();
-  const rank = (p) => recent.has(p.id) ? 0 : p.here ? 1 : 2;
   return (online ? online.people : [])
     .filter((p) => p.nickname.toLowerCase().includes(typed))
-    .sort((a, b) => rank(a) - rank(b)); // the bot sends them by name, and a sort keeps that
+    .sort((a, b) => groupOf(a) - groupOf(b)); // the bot sends them by name, and a sort keeps that
 }
 
 function renderPicker() {
@@ -259,35 +270,50 @@ function renderPicker() {
   picker.choices.hidden = Boolean(refused);
   const channel = online && online.channel;
   const others = channel ? channel.others : 0;
-  picker.channelName.textContent = channel ? "Everyone in " + channel.name : "Everyone in your channel";
-  picker.channelCount.textContent = !channel ? "Checking who's there…" : others === 0 ? "Nobody else is there right now." : others === 1 ? "1 other person is there." : others + " other people are there.";
-  picker.channel.textContent = "Post in channel";
+  const there = others === 0 ? "nobody else there now" : others === 1 ? "1 other person there" : others + " other people there";
+  // Once someone is picked, their button is the bright one.
+  picker.channel.className = "pic-post" + (picked.size ? " quiet" : "");
   picker.channel.disabled = busy || !channel;
+  fill(picker.channel, el("strong", null, "Post in channel"), " ", el("span", null, channel ? channel.name + " · " + there : "Checking who's there…"));
 
   const everyone = online ? online.people : [];
   picker.search.hidden = everyone.length < SEARCH_FROM && !picker.search.value;
   const focused = picker.list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
-  const chips = matches().map((p) => {
-    const on = picked.has(p.id);
-    const tick = el("span", "pic-tick", on ? "✓" : "+");
-    tick.setAttribute("aria-hidden", "true");
-    const chip = button("pic-person" + (on ? " on" : ""), null, () => {
-      if (on) picked.delete(p.id);
-      else picked.set(p.id, p.nickname);
-      renderPicker();
-    });
-    fill(chip, tick, el("span", "pic-name", p.nickname), p.here && el("span", "pic-here", "in your channel"));
-    chip.dataset.id = p.id;
-    chip.setAttribute("aria-pressed", String(on));
-    chip.disabled = busy;
-    return chip;
+  const found = matches();
+  const groups = GROUPS.map((title, i) => {
+    const people = found.filter((p) => groupOf(p) === i);
+    if (!people.length) return null;
+    const names = el("div", "pic-group", ...people.map((p) => personButton(p, busy)));
+    names.setAttribute("role", "group");
+    names.setAttribute("aria-label", title);
+    return el("div", null, el("h3", null, title), names);
   });
-  fill(picker.list, ...(chips.length ? chips : [el("p", "muted", !online ? "Loading…" : everyone.length ? "Nobody online by that name." : "Nobody else is online right now.")]));
-  if (focused) [...picker.list.children].find((chip) => chip.dataset.id === focused)?.focus();
+  fill(picker.list, ...(found.length ? groups : [el("p", "muted", !online ? "Loading…" : everyone.length ? "Nobody online by that name." : "Nobody else is online right now.")]));
+  if (focused) [...picker.list.querySelectorAll("button")].find((one) => one.dataset.id === focused)?.focus();
 
   const names = [...picked.values()];
-  picker.people.textContent = !names.length ? "Pick someone first" : "Send to " + (names.length > 3 ? names.length + " people" : listed(names));
+  picker.foot.hidden = !everyone.length;
+  picker.count.textContent = names.length ? names.length + " picked" : "People in a locked channel aren't listed.";
+  picker.clear.hidden = !names.length;
+  picker.clear.disabled = busy;
+  picker.people.textContent = !names.length ? "Send" : "Send to " + (names.length > 3 ? names.length + " people" : listed(names));
   picker.people.disabled = busy || !names.length;
+}
+
+function personButton(p, busy) {
+  const on = picked.has(p.id);
+  const badge = el("span", "pic-badge", on ? "✓" : (p.nickname.match(/[\p{L}\p{N}]/u) || [[...p.nickname][0]])[0]);
+  badge.setAttribute("aria-hidden", "true");
+  const made = button("pic-person" + (on ? " on" : ""), null, () => {
+    if (on) picked.delete(p.id);
+    else picked.set(p.id, p.nickname);
+    renderPicker();
+  });
+  fill(made, badge, el("span", "pic-name", p.nickname));
+  made.dataset.id = p.id;
+  made.setAttribute("aria-pressed", String(on));
+  made.disabled = busy;
+  return made;
 }
 
 function render() {
@@ -298,50 +324,52 @@ function render() {
   }
   lead.textContent = "Sharing as " + page.nickname + ". Keep this page open for next time.";
 
-  const choose = button("btn btn-outline", waiting.length ? "Add another" : "Choose a picture", () => chooser.click());
+  const choose = button(waiting.length ? "pic-quiet" : "pic-go", waiting.length ? "+ Add another picture" : "Choose a picture", () => chooser.click());
   choose.disabled = Boolean(sending);
   let zone;
   if (waiting.length) {
     const previews = el("div", "pic-previews", ...waiting.map((picture, i) => {
-      const image = el("img");
-      image.src = picture.url;
-      image.alt = "Picture " + (i + 1) + " to send";
+      picture.image.alt = "Picture " + (i + 1) + " to send";
       const cross = button("pic-remove", "✕", () => {
         drop(picture);
         render();
       });
       cross.setAttribute("aria-label", "Don't send picture " + (i + 1));
       cross.disabled = Boolean(sending);
-      return el("div", "pic-preview", image, cross);
+      return el("div", "pic-preview", picture.image, cross);
     }));
     const progress = sending && (sending.of > 1 ? "Sending " + sending.at + " of " + sending.of + "… " : "Sending… ") + sending.percent + "%";
-    zone = el("div", "card pic-tray", el("h2", null, progress || "Who gets " + (waiting.length === 1 ? "it?" : "these " + waiting.length + "?")), previews, choose, picker.root);
+    const bar = sending && el("div", "progress-bar", el("div", "progress-fill"));
+    if (bar) bar.firstChild.style.width = sending.percent + "%";
+    zone = el("div", "card pic-tray",
+      el("div", "pic-shots", previews, choose),
+      el("div", "pic-who", el("h2", null, progress || "Who gets " + (waiting.length === 1 ? "it?" : "these " + waiting.length + "?")), bar, picker.root));
     renderPicker();
   } else {
     zone = el("div", "card pic-zone",
-      el("p", "pic-big", "Press Ctrl+V to share"),
-      el("p", "muted", "Take a screenshot with Win+Shift+S, then paste it here. You choose who gets it before it's sent."),
+      el("p", "pic-big", ...(TOUCH ? ["Share a picture"] : ["Press ", el("kbd", null, "Ctrl"), " + ", el("kbd", null, "V"), " to share"])),
+      el("p", "muted", (TOUCH ? "" : "Take a screenshot with Win+Shift+S, then paste it here, or drop a picture in. ") + "You choose who gets it before it's sent."),
       choose);
   }
 
-  const said = message && el("p", "pic-message " + (message.good ? "good" : "bad"), message.text);
+  const said = message && el("p", "pic-said " + (message.good ? "good" : "bad"), message.text);
   if (said) said.setAttribute("role", "status");
 
   const list = el("ul", "pic-list");
   page.pictures.filter((p) => /^[A-Za-z0-9_-]{24}$/.test(p.id)).forEach((p) => {
-    const erase = button("btn btn-outline", "Delete", () => {
+    const erase = button("pic-quiet pic-delete", "Delete", () => {
       erase.disabled = true;
       remove(p.number);
     });
     erase.setAttribute("aria-label", "Delete picture " + p.number);
     const open = link("/picture#" + p.id, null, "Picture " + p.number);
     open.target = "_blank";
-    list.append(el("li", null, el("span", null, open, " ", el("span", "muted", (p.sentTo ? "sent to " + listed(p.sentTo) : "posted in a channel") + ", " + formatUkMoment(new Date(p.sharedAt)))), erase));
+    list.append(el("li", null, el("div", null, open, " ", el("span", "muted", (p.sentTo ? "Sent to " + listed(p.sentTo) : "Posted in a channel") + " · " + formatUkMoment(new Date(p.sharedAt)))), erase));
   });
   const yours = page.pictures.length > 0 && el("section", "pic-yours", el("h2", null, "Your pictures"), list,
     el("p", "muted small", "Each one is deleted a day after you shared it. Anyone with its link can see it until then."));
 
-  fill(root, zone, said, yours);
+  fill(root, said, zone, yours);
 }
 
 document.addEventListener("paste", (e) => {
