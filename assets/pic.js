@@ -7,12 +7,12 @@
 // Every picture is redrawn before it's sent, so hidden details such as where
 // a photo was taken never leave this computer. It goes as a PNG, or a JPEG if
 // it was one: the only two kinds the bot takes.
-// Local testing: ?api=http://localhost:39365/uno/pics (the bot's
-// UNO_WEB_ORIGINS must then include this page's address).
+// Local testing: ?api=http://localhost:39365/gunsmoke-bot/pics (the bot's
+// WEB_ORIGINS must then include this page's address).
 import { el, fill, link, notice, queryParam } from "./ui.js";
 import { formatUkMoment } from "./time.js";
 
-const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/uno/pics") + "/api";
+const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/pics") + "/api";
 const TOKEN = /^#[A-Za-z0-9_-]{24}$/;
 let token = TOKEN.test(window.location.hash) ? window.location.hash.slice(1) : null;
 

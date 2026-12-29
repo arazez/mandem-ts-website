@@ -161,7 +161,7 @@ function cleanLive(l) {
 // ?demo=chess (local only) shows two made-up games, ?demo=chess1 one, and
 // ?demo=both one game and one streamer;
 // ?liveapi=<address> asks a bot running locally.
-const LIVE_API = queryParam("liveapi") || "https://breakfastchief.baron.usbx.me/uno/api/live";
+const LIVE_API = queryParam("liveapi") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/chess/api/live";
 const CHESS_REFRESH_MS = 60 * 1000;
 
 function demoChess() {

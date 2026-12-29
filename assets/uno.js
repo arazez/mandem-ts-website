@@ -9,12 +9,12 @@
 // Keys: D draws, P passes; while picking a Wild's colour, R, Y, G or B, and Esc.
 // Play again (owner ruling): a finished game's page opens or joins the next
 // game in its channel, and moves to that game by itself once it starts.
-// Local testing: ?api=http://localhost:39365/uno/api (the bot's
-// UNO_WEB_ORIGINS must then include this page's address).
+// Local testing: ?api=http://localhost:39365/gunsmoke-bot/uno/api (the bot's
+// WEB_ORIGINS must then include this page's address).
 import { el, fill, notice, queryParam, toggleSwitch } from "./ui.js";
 import { UK, formatUkTime } from "./time.js";
 
-const API = queryParam("api") || "https://breakfastchief.baron.usbx.me/uno/api";
+const API = queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/uno/api";
 // Whose page this is. Play again swaps in the new game's token without a reload,
 // so the sound the player has already allowed keeps working.
 let token = /^#[A-Za-z0-9_-]{24}$/.test(window.location.hash) ? window.location.hash.slice(1) : null;

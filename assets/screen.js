@@ -3,11 +3,11 @@
 // VDO.Ninja's frame does the sharing (vdo.js). This page tells the bot when it
 // really starts, so a link to watch goes in the channel, and when it stops.
 // Every share is a new stream: the bot hands out the next one each time.
-// Local testing: ?api=http://localhost:39365/uno/screen (see pic.js).
+// Local testing: ?api=http://localhost:39365/gunsmoke-bot/screen (see pic.js).
 import { el, fill, notice, queryParam } from "./ui.js";
 import { shareFrame } from "./vdo.js";
 
-const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/uno/screen") + "/api";
+const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/screen") + "/api";
 const TOKEN = /^#[A-Za-z0-9_-]{24}$/;
 const REPORT_MS = 10000;
 let token = TOKEN.test(window.location.hash) ? window.location.hash.slice(1) : null;

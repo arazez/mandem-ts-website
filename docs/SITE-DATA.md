@@ -51,7 +51,7 @@ HARD for all:
 - Empty list = nobody live; say so in a friendly way.
 
 ### Chess games being played (asked of the bot, not a file)
-- GET https://breakfastchief.baron.usbx.me/uno/api/live → { chess: [{ id, white, black, minutes, increment, since }] }. Public, read-only, no token. The bot answers only https://mandem.arazez.com. A file would be about 15 minutes behind.
+- GET https://breakfastchief.baron.usbx.me/gunsmoke-bot/chess/api/live → { chess: [{ id, white, black, minutes, increment, since }] }. Public, read-only, no token. The bot answers only https://mandem.arazez.com. A file would be about 15 minutes behind.
 - Only games both players have joined: a click before that would take a seat. Left out while either player is locked in a channel.
 - Link to https://lichess.org/game/<id> only if the id is exactly 8 letters and digits.
 - If the bot can't be reached, the strip shows no games; Live now says it couldn't check.

@@ -2,12 +2,12 @@
 // The bot says whose it is and which stream; VDO.Ninja's frame shows it
 // (vdo.js). The name is inserted as text, never HTML.
 // Watching starts on a click, because browsers allow sound only after one.
-// Local testing: ?api=http://localhost:39365/uno/screen (see pic.js).
+// Local testing: ?api=http://localhost:39365/gunsmoke-bot/screen (see pic.js).
 import { el, fill, notice, queryParam } from "./ui.js";
 import { formatUkMoment } from "./time.js";
 import { watchFrame } from "./vdo.js";
 
-const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/uno/screen") + "/api/watch";
+const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/screen") + "/api/watch";
 const CHECK_MS = 15000;
 const SLOW_MS = 20000;
 const root = document.getElementById("watch");

@@ -10,13 +10,12 @@
 // Keys: 1 to 4 answer.
 // Play again (as for Uno): a finished game's page opens or joins the next
 // game in its channel, and moves to that game by itself once it starts.
-// Local testing: ?api=http://localhost:39365/uno/trivia/api (the bot's
-// UNO_WEB_ORIGINS must then include this page's address).
+// Local testing: ?api=http://localhost:39365/gunsmoke-bot/trivia/api (the bot's
+// WEB_ORIGINS must then include this page's address).
 import { el, fill, notice, queryParam, toggleSwitch } from "./ui.js";
 import { UK, formatUkTime } from "./time.js";
 
-// Trivia rides on the Uno page's address at the seedbox, under /uno/trivia/.
-const API = queryParam("api") || "https://breakfastchief.baron.usbx.me/uno/trivia/api";
+const API = queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/trivia/api";
 // Whose page this is. Play again swaps in the new game's token without a reload,
 // so the sound the player has already allowed keeps working.
 let token = /^#[A-Za-z0-9_-]{24}$/.test(window.location.hash) ? window.location.hash.slice(1) : null;

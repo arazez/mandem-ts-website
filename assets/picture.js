@@ -1,11 +1,11 @@
 // One shared picture (!pic): mandem.arazez.com/picture#<id>. The id after #
 // never reaches GitHub; the bot, which keeps the picture for a day, gives it
 // to anyone who has the id. The name is inserted as text, never HTML.
-// Local testing: ?api=http://localhost:39365/uno/pics (see pic.js).
+// Local testing: ?api=http://localhost:39365/gunsmoke-bot/pics (see pic.js).
 import { el, fill, notice, queryParam } from "./ui.js";
 import { formatUkMoment } from "./time.js";
 
-const PICS = queryParam("api") || "https://breakfastchief.baron.usbx.me/uno/pics";
+const PICS = queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/pics";
 const root = document.getElementById("picture");
 const title = document.getElementById("pictureTitle");
 const lead = document.getElementById("pictureLead");
