@@ -6,7 +6,7 @@ Labels: HARD = must hold or the bot breaks. PROPOSED = bot side not built yet; d
 ## How they connect
 - One way, through JSON files in this repo. The bot (on a seedbox, no public address) reads and commits them via the GitHub API with a fine-grained token (this repo only, Contents read/write). The site only reads.
 - The bot reads on start, every 5 minutes and before each change; it sends small edits with the file's sha, re-reads on conflict, commits only real changes, and never edits pages.
-- One exception (owner's ruling, 2026-12-28): chess games being played, below. The game pages (uno, trivia) also talk to the bot directly.
+- One exception (owner's ruling, 2026-12-28): chess games being played, below. The game pages (uno, trivia) and the picture and screen sharing pages (pic, picture, screen, watch; owner's request, 2026-12-29) also talk to the bot directly. The shared picture itself goes through VDO.Ninja's relay: never remove `relay` in `assets/vdo.js`, it's what hides everyone's IP address.
 - HARD: otherwise no endpoints, forms, APIs, serverless functions, webhooks, or GitHub Actions that write data files. A read-only validation Action is fine.
 - Rejected: serving data from the seedbox (needs a public port); a Cloudflare Worker (another service to run).
 - The bot doesn't commit yet. Until it does, the owner copies perks.json and donations.json by hand.

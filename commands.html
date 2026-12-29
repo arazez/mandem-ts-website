@@ -38,13 +38,13 @@
   <aside class="toc" id="toc" aria-label="On this page"></aside>
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md -->
-  <!-- commands-source sha256=7559c1ab4c0bc3813e7da629d0ca5e876421ba96afea70298e2bafc08987cfba -->
+  <!-- commands-source sha256=99eb032b314f81d0700250a804f537e04b1d11c6c58f359a3de0506a3cb7a7b1 -->
   <div id="commands">
 
     <section class="cmd-group">
       <h2>Getting started</h2>
       <div class="card">
-        <p class="muted">If the bot restarts, or you reconnect to the server, your private chat with it stops working — send <code class="cmd">!bot</code> again to open a new one. If a message from the bot turns up in a chat where your replies don't seem to go anywhere, close that chat tab and send <code class="cmd">!bot</code> again. In a public chat only <code class="cmd">!bot</code> and <code class="cmd">!coinflip</code> work, once every 10 seconds per person. In the bot's messages, commands you can type show in bold, so it's clear where they end.</p>
+        <p class="muted">If the bot restarts, or you reconnect to the server, your private chat with it stops working — send <code class="cmd">!bot</code> again to open a new one. If a message from the bot turns up in a chat where your replies don't seem to go anywhere, close that chat tab and send <code class="cmd">!bot</code> again. In a public chat only <code class="cmd">!bot</code>, <code class="cmd">!pic</code>, <code class="cmd">!screen</code> and <code class="cmd">!coinflip</code> work, once every 10 seconds per person. In the bot's messages, commands you can type show in bold, so it's clear where they end.</p>
         <dl class="cmd-list">
           <dt><code class="cmd">!bot</code></dt>
           <dd>Wakes up the bot and opens a private chat with you. Type it in the server chat or your channel's chat — it's the only way to reach the bot, since it's hidden in the channel list.</dd>
@@ -158,6 +158,34 @@
 
           <dt><code class="cmd">!rejoin</code></dt>
           <dd>Moves you back into your locked channel if you stepped out on purpose (a dropped connection is put back automatically once you reconnect). You have 10 minutes before you lose your place. If whoever locked the channel isn't back within that time, the lock ends for everyone; if it's someone else who isn't back in time, they just lose their place and the lock carries on.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="cmd-group">
+      <h2>Sharing your screen</h2>
+      <div class="card">
+        <p class="muted">Show your screen to your channel. It opens in a browser, with nothing to install, and up to 10 people can watch. Nobody sharing or watching can see anyone else's IP address: the picture goes through <a href="https://vdo.ninja" target="_blank" rel="noopener noreferrer">VDO.Ninja</a>, a free service that sits in the middle and asks that its users are 16 or over. Guests can watch but not share, and you can't start in a locked channel or in the few channels the bot doesn't sit in, such as AFK.</p>
+        <dl class="cmd-list">
+          <dt><code class="cmd">!screen</code></dt>
+          <dd>Sends you a private link to your own page for sharing. Open it in Chrome, Edge or Firefox on a computer, press the green button and pick a window, a browser tab or your whole screen. A link to watch is then posted in the channel you're in. Leave the page open while you share. Everything in what you pick can be seen, pop-up messages included, so one window is safest. Only a browser tab's own sound is sent, and only from Chrome or Edge. Don't pass your page's link on: anyone who has it can share as you.</dd>
+
+          <dt><code class="cmd">!screen stop</code></dt>
+          <dd>Stops sharing. Pressing Stop sharing on your page, or closing it, does the same.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="cmd-group">
+      <h2>Sharing pictures</h2>
+      <div class="card">
+        <p class="muted">Share a screenshot with your channel by pasting it on a web page. The bot posts a link to it straight away. Pictures are deleted a day after they're shared; until then, anyone with a picture's link can see it. They're kept on the server owner's own machine, not on a picture site. Guests can't share, and nor can anyone in a locked channel or in the few channels the bot doesn't sit in, such as AFK.</p>
+        <dl class="cmd-list">
+          <dt><code class="cmd">!pic</code></dt>
+          <dd>Sends you a private link to your own page. Take a screenshot with Win+Shift+S, then press Ctrl+V there; you can also drag pictures onto the page or choose them. Keep the page open for next time: it works for 7 days, then send <code class="cmd">!pic</code> again. An animated GIF becomes a still picture. Don't pass your page's link on: anyone who has it can share pictures as you.</dd>
+
+          <dt><code class="cmd">!pic delete &lt;number&gt;</code></dt>
+          <dd>Takes one of your pictures down at once. The number is in the bot's message in the channel. Your page also has a Delete button for each picture.</dd>
         </dl>
       </div>
     </section>

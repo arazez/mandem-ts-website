@@ -1,0 +1,166 @@
+// Sharing page for screens (!screen). The bot sends each person a private
+// link, mandem.arazez.com/screen#<token>; the token never reaches GitHub.
+// VDO.Ninja's frame does the sharing (vdo.js). This page tells the bot when it
+// really starts, so a link to watch goes in the channel, and when it stops.
+// Every share is a new stream: the bot hands out the next one each time.
+// Local testing: ?api=http://localhost:39365/uno/screen (see pic.js).
+import { el, fill, notice, queryParam } from "./ui.js";
+import { shareFrame } from "./vdo.js";
+
+const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/uno/screen") + "/api";
+const TOKEN = /^#[A-Za-z0-9_-]{24}$/;
+const REPORT_MS = 10000;
+let token = TOKEN.test(window.location.hash) ? window.location.hash.slice(1) : null;
+
+const root = document.getElementById("screen");
+const lead = document.getElementById("screenLead");
+
+let page = null;      // whose page this is and the stream to use, from the bot
+let vdo = null;       // the frame now on the page
+let sharing = false;  // the picture is going out
+let timer = null;
+const viewers = new Set();
+
+const status = el("p", "pic-message");
+status.setAttribute("role", "status");
+const stopButton = el("button", "btn btn-outline", "Stop sharing");
+stopButton.type = "button";
+stopButton.addEventListener("click", () => stopped("You've stopped sharing."));
+const bar = el("div", "screen-bar", status, stopButton);
+const holder = el("div", "vdo-holder");
+const tips = el("ul", "screen-tips muted",
+  el("li", null, "Press the green button, then pick a window or your whole screen. Leave this page open while you share."),
+  el("li", null, "Anything in what you pick can be seen, messages included. One window is safest."),
+  el("li", null, "Sound only goes with a browser tab, in Chrome or Edge. Your computer's sound would play everyone's voices back to them."),
+  el("li", null, "Nobody watching can see your IP address, and you can't see theirs."));
+
+async function call(path, body, keepalive = false) {
+  const res = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    cache: "no-store",
+    keepalive,
+    headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  if (res.status === 404) return { gone: true };
+  if (!res.ok) throw new Error("The bot answered " + res.status);
+  return res.json();
+}
+
+function say(text, kind = "") {
+  status.textContent = text;
+  status.className = "pic-message " + kind;
+  stopButton.hidden = !sharing;
+}
+
+function ended() {
+  sharing = false;
+  clearInterval(timer);
+  if (vdo) vdo.close();
+  vdo = null;
+  page = null;
+  lead.textContent = "Your own page for sharing your screen in TeamSpeak.";
+  fill(root, notice("This link has ended", "Send the bot !screen in TeamSpeak and it'll send you a new one."));
+}
+
+// A fresh frame on the bot's next stream, ready to share.
+function ready() {
+  sharing = false;
+  clearInterval(timer);
+  viewers.clear();
+  if (vdo) vdo.close();
+  vdo = shareFrame(page.stream, onEvent);
+  holder.replaceChildren(vdo.frame);
+}
+
+function live() {
+  const n = viewers.size;
+  say("You're sharing. The link is in your channel. " + (n === 0 ? "Nobody is watching yet." : n + (n === 1 ? " person is" : " people are") + " watching."), "good");
+}
+
+function onEvent(action, value, id) {
+  if (action === "screen-share-state" && value === true && !sharing) {
+    sharing = true;
+    say("Starting…");
+    report();
+    timer = setInterval(report, REPORT_MS);
+  } else if ((action === "screen-share-state" && value === false) || action === "hungup") {
+    if (sharing) stopped("You've stopped sharing.");
+  } else if (action === "push-connection" && id) {
+    if (value) viewers.add(id);
+    else viewers.delete(id);
+    if (sharing && page.sharing) live();
+  }
+}
+
+// Tells the bot this share is still going. Its answer says if it isn't: the
+// stream has moved on when someone stopped it from TeamSpeak.
+async function report() {
+  const stream = page.stream.id;
+  try {
+    const answer = await call("/report", { stream, sharing: true });
+    if (!sharing || !page || page.stream.id !== stream) return;
+    if (answer.gone || !answer.page) return ended();
+    page = answer.page;
+    if (answer.message || page.stream.id !== stream) {
+      ready();
+      say(answer.message || "Your share was stopped from TeamSpeak.", "bad");
+    } else if (page.sharing) live();
+  } catch {
+    if (sharing && !page.sharing) say("Can't reach the bot, so no link has been posted yet. Trying again.", "bad");
+  }
+}
+
+async function stopped(text) {
+  const stream = page.stream.id;
+  sharing = false;
+  clearInterval(timer);
+  if (vdo) vdo.close();
+  vdo = null;
+  say(text, "good");
+  try {
+    const answer = await call("/report", { stream, sharing: false });
+    if (answer.gone || !answer.page) return ended();
+    page = answer.page;
+    ready();
+    say(text + " Press the green button to share again.", "good");
+  } catch {
+    say(text + " Refresh the page to share again.", "good");
+  }
+}
+
+async function load() {
+  if (!token) return ended();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    fill(root, notice("This browser can't share a screen", "Open the link in Chrome, Edge or Firefox on a computer."));
+    return;
+  }
+  try {
+    const answer = await call("/me");
+    if (answer.gone) return ended();
+    page = answer;
+    lead.textContent = "Sharing as " + page.nickname + ".";
+    if (page.sharing) {
+      // Refreshed in the middle of a share, which ended it here: end it at the bot too.
+      const cleared = await call("/report", { stream: page.stream.id, sharing: false });
+      if (cleared.gone || !cleared.page) return ended();
+      page = cleared.page;
+    }
+    fill(root, bar, holder, tips);
+    ready();
+    say("");
+  } catch {
+    fill(root, notice("Can't reach the bot right now", "Refresh the page in a minute."));
+  }
+}
+
+window.addEventListener("pagehide", () => {
+  if (sharing && page) call("/report", { stream: page.stream.id, sharing: false }, true).catch(() => {});
+});
+// A newer link opened in this same tab changes only the part after #.
+window.addEventListener("hashchange", () => {
+  if (!TOKEN.test(window.location.hash)) return;
+  token = window.location.hash.slice(1);
+  load();
+});
+load();

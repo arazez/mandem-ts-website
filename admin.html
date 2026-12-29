@@ -52,7 +52,7 @@
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md.
        Each command's <dd> starts with a "who" row of role pills; assets/admin.js filters by them. -->
-  <!-- commands-source sha256=7559c1ab4c0bc3813e7da629d0ca5e876421ba96afea70298e2bafc08987cfba -->
+  <!-- commands-source sha256=99eb032b314f81d0700250a804f537e04b1d11c6c58f359a3de0506a3cb7a7b1 -->
   <div id="commands">
 
     <div class="notice role-empty" hidden>
@@ -226,6 +226,26 @@
 
           <dt><code class="cmd">!twitch remove &lt;channel or name&gt;</code></dt>
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Removes someone's link, and their [LIVE] tag with it. They're told, if they're online.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="cmd-group">
+      <h2>Screen sharing</h2>
+      <div class="card">
+        <dl class="cmd-list">
+          <dt><code class="cmd">!screen stop &lt;name&gt;</code></dt>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Ends someone's screen share for everyone watching. Part of the name is enough. It doesn't stop them starting another.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="cmd-group">
+      <h2>Shared pictures</h2>
+      <div class="card">
+        <dl class="cmd-list">
+          <dt><code class="cmd">!pic delete &lt;number&gt;</code></dt>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Takes anyone's picture down at once. The number is in the bot's message in the channel. Pictures delete themselves after a day anyway.</dd>
         </dl>
       </div>
     </section>
