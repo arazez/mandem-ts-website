@@ -12,18 +12,64 @@ const COMMON = "relay&cleanoutput&nosettings";
 // it), before anything is shared:
 // - Sound: VDO.Ninja doesn't say which kind it wants for a window, and Chrome
 //   then offers the whole computer's, TeamSpeak included. Ask for the window's
-//   own, and drop the computer's if it comes anyway (older Windows).
+//   own, with its tick box already on, and drop the computer's if it comes
+//   anyway (older Windows).
+// - A boost, because a window's sound comes as loud as the game plays it: one
+//   turned down in its own settings reaches everyone almost silent, however
+//   loud the sharer's headphones are. A limiter keeps the boost from blasting
+//   anyone. The page is told how loud it is ("mandem-sound"; null = no sound).
 // - A button to swap to another window or tab. It has to be in the frame:
 //   browsers only open the picker for a click in the page that shares.
 function sharerExtras() {
   const media = navigator.mediaDevices;
   const pick = media.getDisplayMedia.bind(media);
-  media.getDisplayMedia = async (options) => {
-    const stream = await pick({ ...options, systemAudio: "exclude", windowAudio: "window", surfaceSwitching: "include" });
-    stream.getAudioTracks().filter((t) => t.label === "System Audio").forEach((t) => {
-      t.stop();
-      stream.removeTrack(t);
+  const tell = (value) => window.parent.postMessage({ action: "mandem-sound", value }, "*");
+  let boost = 1;
+  let gain = null;
+  // The same sound through the boost and the limiter, as a track to send.
+  const boosted = (sound) => {
+    const audio = new AudioContext();
+    const source = audio.createMediaStreamSource(new MediaStream([sound]));
+    const meter = audio.createAnalyser();
+    meter.fftSize = 32768;
+    gain = audio.createGain();
+    gain.gain.value = boost;
+    const limiter = new DynamicsCompressorNode(audio, { threshold: -6, knee: 0, ratio: 20, attack: 0.003, release: 0.1 });
+    const out = audio.createMediaStreamDestination();
+    source.connect(meter);
+    source.connect(gain).connect(limiter).connect(out);
+    const samples = new Float32Array(meter.fftSize);
+    const timer = setInterval(() => {
+      meter.getFloatTimeDomainData(samples);
+      tell(samples.reduce((peak, s) => Math.max(peak, Math.abs(s)), 0));
+    }, 500);
+    const track = out.stream.getAudioTracks()[0];
+    const stop = track.stop.bind(track);
+    track.stop = () => {
+      clearInterval(timer);
+      sound.stop();
+      stop();
+      audio.close().catch(() => {});
+    };
+    sound.addEventListener("ended", () => {
+      track.stop();
+      tell(null);
+      track.dispatchEvent(new Event("ended"));
     });
+    return track;
+  };
+  media.getDisplayMedia = async (options) => {
+    const wanted = { ...options, systemAudio: "exclude", windowAudio: "window", surfaceSwitching: "include" };
+    const stream = await pick({ ...wanted, audioSelection: "preferred" }).catch((error) => {
+      if (error instanceof TypeError) return pick(wanted); // a browser with other words for it
+      throw error;
+    });
+    stream.getAudioTracks().forEach((t) => {
+      stream.removeTrack(t);
+      if (t.label === "System Audio") t.stop();
+      else stream.addTrack(boosted(t));
+    });
+    if (!stream.getAudioTracks().length) tell(null);
     return stream;
   };
   const swap = document.createElement("button");
@@ -41,7 +87,12 @@ function sharerExtras() {
   });
   document.body.append(swap);
   window.addEventListener("message", (e) => {
-    if (e.source === window.parent && e.data && e.data.mandemSharing) {
+    if (e.source !== window.parent || !e.data) return;
+    if (typeof e.data.mandemBoost === "number") {
+      boost = Math.min(100, Math.max(1, e.data.mandemBoost));
+      if (gain) gain.gain.value = boost;
+    }
+    if (e.data.mandemSharing) {
       swap.style.display = typeof window.toggleScreenShare === "function" ? "" : "none";
     }
   });

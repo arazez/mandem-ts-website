@@ -57,36 +57,76 @@ const save = (key, value) => {
   try { localStorage.setItem(key, String(value)); } catch { /* not remembered, that's fine */ }
 };
 
-function slider(name, min, value, onInput) {
-  const input = el("input");
-  input.type = "range";
-  input.min = String(min);
-  input.max = "100";
-  input.value = String(value);
-  input.addEventListener("input", () => onInput(Number(input.value)));
-  return { input, label: el("label", "watch-slider", el("span", null, name), input) };
-}
-
 // Volume and mute go to the frame, which plays the sound. The volume and the
 // size are remembered in this browser; mute isn't, so nobody wonders later.
 function soundControls() {
   let muted = false;
   const mute = el("button", "btn btn-outline", "Mute");
   mute.type = "button";
-  const volume = slider("Volume", 1, saved("screenVolume") || 100, (value) => {
-    save("screenVolume", value);
+  const volume = el("input");
+  volume.type = "range";
+  volume.min = "1";
+  volume.max = "100";
+  volume.value = String(saved("screenVolume") || 100);
+  volume.addEventListener("input", () => {
+    save("screenVolume", volume.value);
     muted = false;
     apply();
   });
   function apply() {
     mute.textContent = muted ? "Unmute" : "Mute";
-    if (vdo) vdo.send({ volume: Number(volume.input.value) / 100, mute: muted });
+    if (vdo) vdo.send({ volume: Number(volume.value) / 100, mute: muted });
   }
   mute.addEventListener("click", () => {
     muted = !muted;
     apply();
   });
-  return { mute, volume: volume.label, apply };
+  return { mute, volume: el("label", "watch-slider", el("span", null, "Volume"), volume), apply };
+}
+
+// Drag any corner to make the player bigger or smaller; double-click one for
+// the usual size. It's centred, so the width grows by twice what a corner
+// moves. The size is kept as a share of the browser window's width.
+function resizable(player, frame) {
+  const room = () => window.innerWidth - 40; // 100vw - 2.5rem, as in site.css
+  const size = (width) => {
+    const percent = Math.min(100, Math.max((320 / room()) * 100, (width / room()) * 100));
+    player.style.setProperty("--size", String(percent / 100));
+    player.classList.add("sized");
+    save("screenSize", percent.toFixed(1));
+  };
+  ["top left", "top right", "bottom left", "bottom right"].forEach((corner) => {
+    const grip = el("div", "watch-grip " + corner);
+    grip.title = "Drag to resize, double-click for the usual size";
+    const right = corner.endsWith("right") ? 1 : -1;
+    const down = corner.startsWith("bottom") ? 1 : -1;
+    let from = null;
+    grip.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      grip.setPointerCapture(e.pointerId);
+      from = { x: e.clientX, y: e.clientY, width: player.offsetWidth };
+      frame.style.pointerEvents = "none"; // or the frame takes the mouse
+    });
+    grip.addEventListener("pointermove", (e) => {
+      if (!from) return;
+      const across = (e.clientX - from.x) * right * 2;
+      const along = (e.clientY - from.y) * down * (16 / 9);
+      size(from.width + (Math.abs(across) > Math.abs(along) ? across : along));
+    });
+    const done = () => {
+      from = null;
+      frame.style.pointerEvents = "";
+    };
+    grip.addEventListener("pointerup", done);
+    grip.addEventListener("pointercancel", done);
+    grip.addEventListener("dblclick", () => {
+      player.classList.remove("sized");
+      save("screenSize", 0);
+    });
+    player.append(grip);
+  });
+  if (saved("screenSize")) size((saved("screenSize") / 100) * room());
 }
 
 function watch() {
@@ -109,18 +149,8 @@ function watch() {
   }, SLOW_MS);
   timer = setInterval(check, CHECK_MS);
   const player = el("div", "watch-player", el("div", "vdo-holder", frame));
-  const resize = (percent) => {
-    player.style.setProperty("--size", String(percent / 100));
-    player.classList.add("sized");
-  };
-  const size = slider("Size", 30, saved("screenSize") || 100, (value) => {
-    save("screenSize", value);
-    resize(value);
-  });
-  size.label.classList.add("watch-size");
-  fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, size.label, wide)), player);
-  if (saved("screenSize")) resize(saved("screenSize"));
-  else size.input.value = String(Math.round((player.offsetWidth / document.documentElement.clientWidth) * 100));
+  fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, wide)), player);
+  resizable(player, frame);
 }
 
 async function load() {

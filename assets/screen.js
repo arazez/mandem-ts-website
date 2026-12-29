@@ -28,10 +28,51 @@ stopButton.type = "button";
 stopButton.addEventListener("click", () => stopped("You've stopped sharing."));
 const bar = el("div", "screen-bar", status, stopButton);
 const holder = el("div", "vdo-holder");
+
+// Whether people can hear it, and a boost for a game that plays quietly.
+const MAX_BOOST = 100;
+const soundText = el("span");
+const boost = el("input");
+boost.type = "range";
+boost.min = "0";
+boost.max = "100";
+try { boost.value = localStorage.getItem("shareBoost") || "0"; } catch { boost.value = "0"; /* storage blocked */ }
+const boostText = el("span", "screen-boost");
+const soundBar = el("div", "screen-sound", soundText, el("label", "watch-slider", el("span", null, "Boost sound"), boost, boostText));
+let loudest = 0; // lately, before the boost
+let heard = 0;   // how many times the frame has said how loud it is
+const boostBy = () => MAX_BOOST ** (Number(boost.value) / 100); // even steps to the ear
+function sendBoost() {
+  boostText.textContent = "×" + (boostBy() < 10 ? boostBy().toFixed(1) : Math.round(boostBy()));
+  if (vdo) vdo.send({ mandemBoost: boostBy() });
+}
+boost.addEventListener("input", () => {
+  try { localStorage.setItem("shareBoost", boost.value); } catch { /* not remembered, that's fine */ }
+  sendBoost();
+});
+function sound(peak) {
+  let text;
+  if (peak === null) {
+    loudest = 0;
+    heard = 0;
+    text = /Firefox/.test(navigator.userAgent)
+      ? "No sound: Firefox can't share it. Use Chrome or Edge if you want people to hear it."
+      : "No sound is being shared. To add it, press Switch window or tab, pick a window or tab rather than the whole screen, and turn on the sound option.";
+  } else {
+    loudest = Math.max(peak, loudest * 0.9);
+    heard += 1;
+    if (heard < 5) text = "Checking the sound…";
+    else if (loudest < 0.0001) text = "Sound is on, but what you're sharing isn't playing any right now.";
+    else if (loudest * boostBy() < 0.05) text = "Sound is on, but very quiet for people watching. Turn up Boost sound, or the volume in the game itself.";
+    else text = "Sound is on, and people watching can hear it.";
+  }
+  if (soundText.textContent !== text) soundText.textContent = text;
+  soundBar.hidden = !sharing;
+}
 const tips = el("ul", "screen-tips muted",
   el("li", null, "Press the green button, then pick a window or your whole screen. Leave this page open while you share."),
   el("li", null, "Anything in what you pick can be seen, messages included. One window is safest."),
-  el("li", null, "For sound, use Chrome or Edge and turn on the sound option when you pick a window or tab. Only that app or tab is heard, so don't pick TeamSpeak. The whole screen has no sound, as it would play everyone's voices back to them."),
+  el("li", null, "For sound, use Chrome or Edge and leave the sound option on when you pick a window or tab. Only that app or tab is heard, so don't pick TeamSpeak. The whole screen has no sound, as it would play everyone's voices back to them."),
   el("li", null, "To show something else, press Switch window or tab. The link stays the same."),
   el("li", null, "Nobody watching can see your IP address, and you can't see theirs."));
 
@@ -52,6 +93,7 @@ function say(text, kind = "") {
   status.textContent = text;
   status.className = "pic-message " + kind;
   stopButton.hidden = !sharing;
+  if (!sharing) soundBar.hidden = true;
 }
 
 function ended() {
@@ -69,6 +111,7 @@ function ready() {
   sharing = false;
   clearInterval(timer);
   viewers.clear();
+  soundText.textContent = "";
   if (vdo) vdo.close();
   vdo = shareFrame(page.stream, onEvent);
   holder.replaceChildren(vdo.frame);
@@ -80,9 +123,12 @@ function live() {
 }
 
 function onEvent(action, value, id) {
+  if (action === "mandem-sound") return sound(typeof value === "number" ? value : null);
   if (action === "screen-share-state" && value === true && !sharing) {
     sharing = true;
     vdo.send({ mandemSharing: true }); // shows the button to swap windows
+    sendBoost();
+    soundBar.hidden = !soundText.textContent;
     say("Starting…");
     report();
     timer = setInterval(report, REPORT_MS);
@@ -148,7 +194,7 @@ async function load() {
       if (cleared.gone || !cleared.page) return ended();
       page = cleared.page;
     }
-    fill(root, bar, holder, tips);
+    fill(root, bar, holder, soundBar, tips);
     ready();
     say("");
   } catch {
