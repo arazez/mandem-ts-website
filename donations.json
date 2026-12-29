@@ -6,7 +6,7 @@
   "adminMinimum": 3,
   "muteMinimum": 5,
   "maxPerPerson": 5,
-  "lastUpdated": "2026-10-01",
+  "lastUpdated": "2026-12-29",
   "donors": [
     {
       "name": "arazez",
@@ -33,7 +33,8 @@
       "level": "Super Admin"
     },
     {
-      "name": "Fizzy"
+      "name": "Fizzy",
+      "level": "Admin"
     }
   ],
   "window": {
