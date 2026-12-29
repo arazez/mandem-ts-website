@@ -1,7 +1,8 @@
 // While anyone is streaming or playing chess: a pulsing red dot on the navbar's
 // "Live now" link (and on the phone menu button), plus a slim strip under the
 // navbar for each: "Name is live right now!" or "Name + 2 more are live right
-// now!" (Name picked at random), and "Name & Name are playing chess right now!".
+// now!" (Name picked at random), and "Name (white) & Name (black) are playing
+// chess right now!".
 // Streamers come from live.json, which lists only those who opted in with
 // !twitch show; chess games come from the bot and are asked for every minute.
 // One person with a Twitch link, or one game: the button goes straight there.
@@ -104,7 +105,7 @@ function showChess(place, current, setDot) {
 
     const more = games.length - 1;
     const text = el("span", "live-alert-text",
-      el("strong", null, games[0].white), " & ", el("strong", null, games[0].black),
+      el("strong", null, games[0].white), " (white) & ", el("strong", null, games[0].black), " (black)",
       " are playing chess right now!",
       more ? " (+ " + more + " more " + (more === 1 ? "game" : "games") + ")" : null);
     const cta = more
