@@ -15,11 +15,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mandem Server: Home of the Lémöns.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ff7a1a">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>">
+<meta name="theme-color" content="#0e0f12">
+<link rel="icon" href="assets/lemon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/theme.js"></script>
 <script type="module" src="assets/layout.js"></script>
@@ -28,14 +28,17 @@
 <body data-page="home">
 <nav id="site-nav"></nav>
 
-<header class="hero">
+<header class="hero hero-home">
   <div class="wrap">
-    <span class="server-tag">TeamSpeak</span>
-    <h1>Mandem Server</h1>
-    <p class="subtitle">Home of the Lémöns.</p>
-    <div class="btn-row">
-      <a class="btn btn-outline" href="ts3server://ts.arazez.com">🎧 Join the server</a>
+    <div>
+      <h1>Mandem Server</h1>
+      <p class="subtitle">Home of the Lémöns.</p>
+      <div class="btn-row">
+        <a class="btn btn-main" href="ts3server://ts.arazez.com"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#headphones"/></svg>Join the server</a>
+        <code class="cmd addr-copy">ts.arazez.com<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg></code>
+      </div>
     </div>
+    <img class="hero-lemon" src="assets/lemon.svg" width="320" height="320" alt="">
   </div>
 </header>
 
@@ -46,17 +49,17 @@
 
   <section aria-labelledby="connect-heading">
     <h2 id="connect-heading">Connect to our TeamSpeak</h2>
-    <div class="card">
+    <div>
       <ol class="steps">
-        <li><strong>Get TeamSpeak.</strong> Download it free from
+        <li><strong>Get TeamSpeak</strong> Download it free from
           <a href="https://www.teamspeak.com/en/downloads/" target="_blank" rel="noopener noreferrer">teamspeak.com</a>
           and install it.</li>
-        <li><strong>Connect.</strong> Click <a href="ts3server://ts.arazez.com">Join the server</a>, or in TeamSpeak
+        <li><strong>Connect</strong> Click <a href="ts3server://ts.arazez.com">Join the server</a>, or in TeamSpeak
           choose <em>Connect</em> and enter the address <code class="addr">ts.arazez.com</code>.
           <strong>The server has a password.</strong> Don't have it, or forgotten it? Get in touch using the contact links at the bottom of the page.</li>
-        <li><strong>Say hi to the bot.</strong> Type <code class="cmd">!bot</code> in the server or channel chat.
+        <li><strong>Say hi to the bot</strong> Type <code class="cmd">!bot</code> in the server or channel chat.
           It messages you privately. See <a href="commands">Commands</a> for what it can do.</li>
-        <li><strong>Back up your identity.</strong> Your perks and roles are tied to it.
+        <li><strong>Back up your identity</strong> Your perks and roles are tied to it.
           <a href="faq#back-up-identity">Here's how</a>.</li>
       </ol>
     </div>
@@ -65,12 +68,12 @@
   <section aria-labelledby="more-heading">
     <h2 id="more-heading">On this site</h2>
     <div class="perk-cards">
-      <a class="card perk-card callout-plain" href="commands"><h3>⌨️ Commands</h3><p class="muted">Everything you can ask the bot to do.</p></a>
-      <a class="card perk-card callout-plain" href="supporters"><h3>🧡 Supporters</h3><p class="muted">Help cover the server's yearly costs, and see who already has.</p></a>
-      <a class="card perk-card callout-plain" href="perks"><h3>🎁 Perks</h3><p class="muted">Banner, modal and mute: what they are and who has what.</p></a>
-      <a class="card perk-card callout-plain" href="live"><h3>🔴 Live now</h3><p class="muted">Who's streaming on Twitch or playing chess right now.</p></a>
-      <a class="card perk-card callout-plain" href="leaderboards"><h3>🏆 Leaderboards</h3><p class="muted">Trivia, Uno and chess top 10s.</p></a>
-      <a class="card perk-card callout-plain" href="tour"><h3>🎬 Bot tour</h3><p class="muted">A quick slideshow of what the bot can do.</p></a>
+      <a class="card perk-card callout-plain" href="commands"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#terminal"/></svg>Commands</h3><p class="muted">Everything you can ask the bot to do.</p></a>
+      <a class="card perk-card callout-plain" href="supporters"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg>Supporters</h3><p class="muted">Help cover the server's yearly costs, and see who already has.</p></a>
+      <a class="card perk-card callout-plain" href="perks"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#gift"/></svg>Perks</h3><p class="muted">Banner, modal and mute: what they are and who has what.</p></a>
+      <a class="card perk-card callout-plain" href="live"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#radio"/></svg>Live now</h3><p class="muted">Who's streaming on Twitch or playing chess right now.</p></a>
+      <a class="card perk-card callout-plain" href="leaderboards"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trophy"/></svg>Leaderboards</h3><p class="muted">Trivia, Uno and chess top 10s.</p></a>
+      <a class="card perk-card callout-plain" href="tour"><h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#presentation"/></svg>Bot tour</h3><p class="muted">A quick slideshow of what the bot can do.</p></a>
     </div>
   </section>
 

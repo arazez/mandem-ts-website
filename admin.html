@@ -16,11 +16,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mandem Server: Home of the Lémöns.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ff7a1a">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>">
+<meta name="theme-color" content="#0e0f12">
+<link rel="icon" href="assets/lemon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/theme.js"></script>
 <script type="module" src="assets/layout.js"></script>
@@ -53,7 +53,7 @@
 
   <!-- Command list: written by the commands-page-writer agent from the bot's docs/COMMANDS.md.
        Each command's <dd> starts with a "who" row of role pills; assets/admin.js filters by them. -->
-  <!-- commands-source sha256=c0fb201d5efa72de8a3bb590517aefa714d435bd6c23666615ad7868edc3e954 -->
+  <!-- commands-source sha256=b11bef30f1feee00772ac4ad33348dbb4f2ad3df1dd6cfbfd33f000a8afeb0b1 -->
   <div id="commands">
 
     <div class="notice role-empty" hidden>
@@ -80,10 +80,10 @@
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Records a donation in whole pounds and hands out its perks. The date is day first, today if left out, and must be in a donation window.<br><span class="cmd-example">Example date: <code class="cmd">05/10/2026</code></span></dd>
 
           <dt><code class="cmd">!donation void &lt;number&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Undoes a donation. Takes back unused weeks and an unused mute, and lowers the total raised.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Cancels a donation. Takes back unused weeks and an unused mute, and lowers the total raised.</dd>
 
           <dt><code class="cmd">!donation list [name]</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the latest 20 donations, or one person's, with their numbers.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the latest 20 donations, or one person's, with their numbers. Marks cancelled ones and ones that earned a mute.</dd>
         </dl>
       </div>
     </section>
@@ -104,7 +104,7 @@
       <div class="card">
         <dl class="cmd-list">
           <dt><code class="cmd">!site show</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows the total raised, the goal, the thresholds and the donation window.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Shows every setting by the name <code class="cmd">!site set</code> uses, and how many people are on the donor and perks lists.</dd>
 
           <dt><code class="cmd">!site set &lt;setting&gt; &lt;value&gt;</code></dt>
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Changes <code>raised</code>, <code>goal</code>, <code>adminMinimum</code>, <code>muteMinimum</code>, <code>maxPerPerson</code> (all in pounds) or <code>closeWhenGoalReached</code> (on or off). <code>raised</code> goes back to £0 by itself when a new donation window opens. While it's at the goal, new donations are refused.</dd>
@@ -172,7 +172,7 @@
           <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span> <span class="role-pill role-super-admin" data-rank="super-admin">Super Admin</span></div>Swaps a rude banner for the everyday one. Their week keeps running, and they're told why.</dd>
 
           <dt><code class="cmd">!control revoke &lt;modal|banner&gt;</code></dt>
-          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Ends someone's week early, with no refund. To give time back, use <code class="cmd">!perk set</code>.</dd>
+          <dd><div class="who"><span class="who-label">Who can use it</span> <span class="role-pill role-owner" data-rank="owner">Owner</span></div>Ends someone's week early. They don't get the rest of it back: to give them a week, use <code class="cmd">!perk set</code>.</dd>
         </dl>
         <p class="cmd-note" data-ranks="owner super-admin">When a Super Admin removes something, the owner is told who did it; the holder isn't.</p>
         <p class="cmd-note" data-ranks="owner">Change these with the commands, not in TeamSpeak: the bot can undo a change made by hand.</p>

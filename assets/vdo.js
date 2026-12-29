@@ -110,7 +110,18 @@ function sharerExtras() {
 const EXTRAS = encodeURIComponent(btoa(encodeURIComponent("(" + sharerExtras + ")()")));
 
 // Their own notes about microphones and settings, which are turned off here.
+// Their share box in this site's colours. The button stays green: the
+// instructions here and in the bot's guide say "the green button".
 const STYLE = "#gear_screen, .info-box { display: none !important; }" +
+  "body, #container-2 { background: #1c1f26 !important; border-color: transparent !important; box-shadow: none !important; font-family: sans-serif !important; }" +
+  // Only their picture and button, in the middle: 240px tall,
+  // without the hidden parts below them. The page around it has the title.
+  "#container-2 #add_screen { display: none !important; }" +
+  "#container-2 .container-inner { position: absolute !important; top: max(0px, calc(50% - 120px)) !important; left: 0 !important; right: 0 !important; width: auto !important; height: 240px !important; min-height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }" +
+  "#container-2 .container-inner > br { display: none !important; }" +
+  ".mainScreenShareButton { background: #3ddc84 !important; color: #0e0f12 !important; border: 0 !important; border-radius: 10px !important; padding: 0.8rem 1.5rem !important; font: 600 1rem sans-serif !important; box-shadow: none !important; }" +
+  ".mainScreenShareButton:hover { background: #63e59d !important; }" +
+  ".mainScreenShareButton span { display: inline-block; text-transform: lowercase; } .mainScreenShareButton span::first-letter { text-transform: uppercase; }" +
   "#mandemSwap { position: fixed; z-index: 1000; bottom: 1rem; left: 50%; transform: translateX(-50%); padding: 0.6rem 1.3rem; border: 0; border-radius: 10px; background: #ff7a1a; color: #0e0f12; font: 600 1rem sans-serif; cursor: pointer; }" +
   "#mandemSwap:hover { background: #ff8f3d; } #mandemSwap:disabled { opacity: 0.6; }";
 

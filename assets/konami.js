@@ -6,6 +6,7 @@
 // for reduced motion get the colours and banner without the lemon rain.
 // Loaded by layout.js on every page.
 import { el } from "./ui.js";
+import { drawLemon } from "./lemon.js";
 
 const CODE = "up up down down left right left right b a";
 const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", b: "b", B: "b", a: "a", A: "a" };
@@ -46,7 +47,7 @@ document.addEventListener("touchend", (e) => {
   }
 }, { passive: true });
 
-console.log("%c🍋 Psst. ↑ ↑ ↓ ↓ ← → ← → B A", "font-size:14px;color:#ffd21f");
+console.log("%cPsst. ↑ ↑ ↓ ↓ ← → ← → B A", "font-size:14px;color:#ffd21f");
 
 // --- Lémön mode -------------------------------------------------------------
 function activate() {
@@ -83,7 +84,7 @@ function fanfare() {
 function banner() {
   document.querySelector(".lemon-banner")?.remove();
   const box = el("div", "lemon-banner",
-    el("strong", null, "🍋 LÉMÖN MODE UNLOCKED 🍋"),
+    el("strong", null, "LÉMÖN MODE UNLOCKED"),
     el("span", null, "Home of the Lémöns."));
   box.setAttribute("role", "status");
   box.addEventListener("click", () => box.remove());
@@ -110,16 +111,13 @@ function lemonRain() {
   size();
   window.addEventListener("resize", size);
 
-  // Draw the lemon once, then stamp copies of it (much faster than text).
+  // Draw the lemon once, then stamp copies of it (much faster).
   const R = W < 600 ? 14 : 17;
   const sprite = document.createElement("canvas");
   sprite.width = sprite.height = R * 2 * dpr * 1.4;
   const sctx = sprite.getContext("2d");
   sctx.scale(dpr, dpr);
-  sctx.font = `${R * 2}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-  sctx.textAlign = "center";
-  sctx.textBaseline = "middle";
-  sctx.fillText("🍋", R * 1.4, R * 1.4);
+  drawLemon(sctx, R * 1.4, R * 1.4, R * 2.3);
 
   const count = W < 600 ? 70 : 140;
   const lemons = Array.from({ length: count }, (_, i) => ({

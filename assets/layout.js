@@ -4,7 +4,7 @@
 // To add a page: add it to PAGES below. Links start with / so they also work
 // from the 404 page, which GitHub shows at any depth (/a/b/c).
 
-import { el, link } from "./ui.js";
+import { el, icon, link } from "./ui.js";
 import "./copy.js";
 import "./konami.js";
 import { showLiveAlert } from "./live-alert.js";
@@ -26,7 +26,7 @@ const nav = document.getElementById("site-nav");
 if (nav) {
   nav.className = "site-nav";
   nav.setAttribute("aria-label", "Main");
-  const brand = link("/", "nav-brand", "🎧 Mandem ", el("span", null, "Server"));
+  const brand = link("/", "nav-brand", logo(), el("strong", null, "Mandem ", el("span", null, "Server")));
   const list = el("ul", "nav-links");
   PAGES.forEach((p) => {
     const a = link(p.href, null, p.label);
@@ -38,16 +38,23 @@ if (nav) {
   showLiveAlert(nav, current);
 }
 
+function logo() {
+  const img = el("img");
+  img.src = "/assets/lemon.svg";
+  img.alt = "";
+  return img;
+}
+
 // Phones: the links fold into a menu behind a burger button (see site.css).
 function menuButton(nav) {
-  const button = el("button", "nav-menu-btn", "☰");
+  const button = el("button", "nav-menu-btn");
   button.type = "button";
   button.setAttribute("aria-controls", "nav-links");
-  button.setAttribute("aria-label", "Menu");
   const set = (open) => {
     nav.classList.toggle("open", open);
     button.setAttribute("aria-expanded", String(open));
-    button.textContent = open ? "✕" : "☰";
+    button.setAttribute("aria-label", open ? "Close menu" : "Menu");
+    button.replaceChildren(icon(open ? "x" : "menu"));
   };
   set(false);
   button.addEventListener("click", (e) => {
@@ -68,7 +75,8 @@ function themeToggle() {
   button.type = "button";
   const label = () => {
     const next = current() === "light" ? "dark" : "light";
-    button.textContent = next === "light" ? "☀️ Light" : "🌙 Dark";
+    button.replaceChildren(icon(next === "light" ? "sun" : "moon"));
+    button.title = next === "light" ? "Light mode" : "Dark mode";
     button.setAttribute("aria-label", "Switch to " + next + " mode");
   };
   button.addEventListener("click", () => {
@@ -86,13 +94,12 @@ if (footer) {
   footer.className = "site-footer";
   footer.replaceChildren(
     el("div", "wrap",
-      el("p", "contact-lead", "Questions? Reach out:"),
+      el("p", null, el("strong", null, "Questions? Reach out"), "Mandem Server, ts.arazez.com"),
       el("div", "contact-links",
-        el("span", "contact-chip", "💬 Discord: ", el("strong", null, "arazez")),
-        link("https://twitter.com/arazez", "contact-chip", "🐦 Twitter: ", el("strong", null, "@arazez")),
-        link("https://steamcommunity.com/profiles/76561198033745228/", "contact-chip", "🎮 Steam")
-      ),
-      el("p", null, "Mandem Server · ", el("code", "addr", "ts.arazez.com"))
+        link("https://discord.com/users/162653503636897794", "contact-link", icon("discord", "brand-discord"), el("span", "visually-hidden", "Discord: "), "arazez"),
+        link("https://twitter.com/arazez", "contact-link", icon("twitter", "brand-twitter"), el("span", "visually-hidden", "Twitter: "), "@arazez"),
+        link("https://steamcommunity.com/profiles/76561198033745228/", "contact-link", icon("steam"), "Steam")
+      )
     )
   );
 }

@@ -103,7 +103,7 @@ function questionAlert() {
   flashTimer = setInterval(() => {
     if (!document.hidden || !canAnswer()) return stopFlash();
     lit = !lit;
-    document.title = lit ? "▶ NEW QUESTION ◀" : "New question · " + BASE_TITLE;
+    document.title = lit ? "NEW QUESTION" : "New question · " + BASE_TITLE;
   }, 1000);
 }
 
@@ -271,7 +271,7 @@ function render() {
   if (!view.over) {
     const clock = el("span", "uno-clock", clockText());
     clock.id = "triviaClock";
-    const sound = toggleSwitch("🔔 Sound", soundOn, setSound, "A chime when a new question comes up. It plays once you've clicked anywhere on this page.");
+    const sound = toggleSwitch("Sound", soundOn, setSound, "A chime when a new question comes up. It plays once you've clicked anywhere on this page.");
     status.append(el("span", "uno-status-side", clock, sound));
   }
   parts.push(status);
@@ -297,7 +297,7 @@ function render() {
     const button = el("button", "trivia-answer" + (right ? " right" : "") + (wrong ? " wrong" : ""),
       el("span", "trivia-number", String(i + 1)),
       el("span", "trivia-choice", choice),
-      right ? el("span", "trivia-tag", mine ? "✓ Right: your answer" : view.reveal && view.reveal.how === "got" ? "✓ Right answer: " + view.reveal.name + " got it" : "✓ Right answer") : wrong ? el("span", "trivia-tag", "✗ Your answer") : null);
+      right ? el("span", "trivia-tag", mine ? "Right: your answer" : view.reveal && view.reveal.how === "got" ? "Right answer: " + view.reveal.name + " got it" : "Right answer") : wrong ? el("span", "trivia-tag", "Wrong: your answer") : null);
     button.type = "button";
     button.disabled = !canAnswer() || busy;
     button.addEventListener("click", () => move({ action: "answer", choice: i }));
@@ -319,7 +319,7 @@ function render() {
   if (said) card.append(el("p", said.tone ? "trivia-feedback " + said.tone : "uno-message", said.text));
   if (message) card.append(el("p", "uno-message", message));
   if (view.playing && !view.over) {
-    const leave = el("button", "btn btn-outline uno-quit", leaveArmed ? "Press again to leave" : "Leave");
+    const leave = el("button", "btn uno-quit", leaveArmed ? "Press again to leave" : "Leave");
     leave.type = "button";
     leave.disabled = busy;
     leave.addEventListener("click", () => {
@@ -337,13 +337,13 @@ function render() {
   // A game everyone left before question 1 has no question to show.
   if (view.number > 0 || !view.over) parts.push(card);
 
-  // Everyone's score, highest first, with a tick for who has answered the open question.
+  // Everyone's score, highest first, saying who has answered the open question.
   parts.push(el("section", "trivia-scores", el("h2", null, "Scores"),
     el("ol", "card", ...view.players.map((p) =>
       el("li", p.you ? "you" : null,
         el("span", "trivia-player-name", p.name + (p.you ? " (you)" : "") + (p.left ? " (left)" : "")),
         el("span", "trivia-player-side",
-          p.answered ? el("span", "trivia-answered", "✓ answered") : null,
+          p.answered ? el("span", "trivia-answered", "answered") : null,
           el("span", "trivia-player-score", points(p.score))))))));
 
   fill(root, ...parts);
@@ -362,22 +362,22 @@ function playAgain() {
   const next = view.next;
   const box = el("div", "uno-again");
   if (!next) {
-    box.append(button("Play again", "btn uno-again-btn", "again"),
+    box.append(button("Play again", "btn btn-main", "again"),
       el("p", "muted small", "Opens a new game on the same topic in the same channel. Everyone there is invited, and this game's players can join from here."));
     return box;
   }
   if (next.phase === "playing") {
     // Trivia takes late joiners, so this game's players can still hop in.
     box.append(el("p", null, el("strong", null, "A new game has started. "), "You can still join: you'll start from the next question."),
-      el("div", "uno-actions", button("Join", "btn uno-again-btn", "join")));
+      el("div", "uno-actions", button("Join", "btn btn-main", "join")));
     return box;
   }
   box.append(el("p", null, el("strong", null, (next.hosting ? "You" : next.host) + " opened a new game. "), "In it: " + next.players.join(", ") + "."));
   const row = el("div", "uno-actions");
-  if (!next.joined) row.append(button("Join", "btn uno-again-btn", "join"));
+  if (!next.joined) row.append(button("Join", "btn btn-main", "join"));
   else {
-    if (next.hosting) row.append(button("Start", "btn uno-again-btn", "start"));
-    row.append(button("Leave", "btn btn-outline", "leave"));
+    if (next.hosting) row.append(button("Start", "btn btn-main", "start"));
+    row.append(button("Leave", "btn", "leave"));
   }
   box.append(row);
   const waiting = next.hosting ? "Press Start once everyone's in." : next.joined ? "Waiting for " + next.host + " to start it." : "";

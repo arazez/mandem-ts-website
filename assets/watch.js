@@ -61,7 +61,7 @@ const save = (key, value) => {
 // size are remembered in this browser; mute isn't, so nobody wonders later.
 function soundControls() {
   let muted = false;
-  const mute = el("button", "btn btn-outline", "Mute");
+  const mute = el("button", "btn", "Mute");
   mute.type = "button";
   const volume = el("input");
   volume.type = "range";
@@ -132,7 +132,7 @@ function resizable(player, frame) {
 function watch() {
   const waiting = el("p", "pic-message", "Connecting…");
   waiting.setAttribute("role", "status");
-  const wide = el("button", "btn btn-outline", "Full screen");
+  const wide = el("button", "btn", "Full screen");
   wide.type = "button";
   const sound = soundControls();
   vdo = watchFrame(share.stream, share.nickname, (action, value) => {
@@ -160,10 +160,10 @@ async function load() {
     if (!share) return over();
     title.textContent = share.nickname + "'s screen";
     lead.textContent = "Shared since " + formatUkMoment(new Date(share.since)) + ". Nobody here can see your IP address.";
-    const start = el("button", "btn uno-again-btn", "▶ Watch");
+    const start = el("button", "btn btn-main", "Watch");
     start.type = "button";
     start.addEventListener("click", watch);
-    fill(root, el("div", "card pic-zone", start));
+    fill(root, el("div", "card watch-start", start));
   } catch {
     fill(root, notice("Can't reach the bot right now", "Refresh the page in a minute."));
   }

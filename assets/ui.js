@@ -26,6 +26,18 @@ export function link(href, className, ...children) {
   return a;
 }
 
+// An icon or logo from assets/icons.svg, the size and colour of the text beside it.
+export function icon(name, className) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "icon" + (className ? " " + className : ""));
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(NS, "use");
+  use.setAttribute("href", "/assets/icons.svg#" + name);
+  svg.append(use);
+  return svg;
+}
+
 // Friendly message boxes.
 export function notice(title, text) {
   return el("div", "notice", el("strong", null, title), text);
@@ -78,27 +90,27 @@ export function queryParam(name) {
   return isLocal() ? new URLSearchParams(window.location.search).get(name) : null;
 }
 
-// --- Perk tags for one person (Supporters and Perks pages) -------------------
+// --- One person's perks, a table cell each (Perks page) -----------------------
 function weeks(n) {
-  return n + (n === 1 ? " wk" : " wks");
+  return n + (n === 1 ? " week" : " weeks");
 }
 
-export function perkChips(p, now = new Date()) {
-  const chips = el("span", "pl-chips");
-  const chip = (cls, text) => chips.append(el("span", "pl-chip " + cls, text));
+function weeksCell(left, until, now) {
+  const running = until && until > now;
+  if (!running && !(left > 0)) return el("span", "perk-none", "–");
+  return el("span", null,
+    running ? el("span", "perk-ready", "Running until " + formatUkMoment(until, now)) : el("span", "perk-weeks", weeks(left)),
+    running && left > 0 ? el("span", "perk-more", "then " + weeks(left)) : null);
+}
 
-  if (p.bannerUntil && p.bannerUntil > now) chip("ready", "🖼️ Banner running until " + formatUkMoment(p.bannerUntil, now));
-  if (p.modalUntil && p.modalUntil > now) chip("ready", "💬 Modal running until " + formatUkMoment(p.modalUntil, now));
-  if (p.banner > 0) chip("weeks", "🖼️ Banner · " + weeks(p.banner));
-  if (p.modal > 0) chip("weeks", "💬 Modal · " + weeks(p.modal));
+function muteCell(mute, now) {
+  if (mute === true || (typeof mute === "string" && mute <= ukToday(now))) return el("span", "perk-ready", "Ready");
+  if (typeof mute === "string") return "Back " + formatDateOnly(mute, "short");
+  return el("span", "perk-none", "–");
+}
 
-  if (p.mute === true || (typeof p.mute === "string" && p.mute <= ukToday(now))) {
-    chip("ready", "🔇 Mute ready");
-  } else if (typeof p.mute === "string") {
-    chip("wait", "🔇 Mute back " + formatDateOnly(p.mute, "short"));
-  }
-
-  return chips.children.length ? chips : el("span", "pl-none", "All perks used");
+export function perkCells(p, now = new Date()) {
+  return [weeksCell(p.banner, p.bannerUntil, now), weeksCell(p.modal, p.modalUntil, now), muteCell(p.mute, now)];
 }
 
 export function updatedNote(prefix, dateOnly) {

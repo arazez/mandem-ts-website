@@ -1,7 +1,7 @@
 // Perks page: how perks are earned (thresholds from donations.json) and who
 // has what right now (perks.json).
 import { loadDonations, loadPerks } from "./data.js";
-import { el, link, fill, loadFailed, formatMoney, perkChips, updatedNote } from "./ui.js";
+import { el, icon, link, fill, loadFailed, formatMoney, perkCells, updatedNote } from "./ui.js";
 
 function renderEarn(d) {
   const money = (n) => formatMoney(n, d.currency);
@@ -29,7 +29,10 @@ function renderWho(perks) {
   }
   const now = new Date();
   fill(card,
-    el("ul", "donors", ...perks.perks.map((p) => el("li", null, p.name, perkChips(p, now)))),
+    el("div", "table-scroll", el("table", "data perk-table",
+      el("thead", null, el("tr", null, ...[["User"], ["Banner", "image"], ["Modal", "message-square"], ["Mute", "volume-x"]].map(([h, picture]) => el("th", null, picture && icon(picture), h)))),
+      el("tbody", null, ...perks.perks.map((p) =>
+        el("tr", null, el("td", "name", p.name), ...perkCells(p, now).map((cell) => el("td", null, cell))))))),
     el("p", "updated-note", updatedNote("Perks last updated", perks.lastUpdated))
   );
 }

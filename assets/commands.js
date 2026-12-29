@@ -139,7 +139,7 @@ function centre(dt) {
 
 // Phones: back to the search box and index (hidden on wide screens, where
 // they stay in view).
-const toTop = el("button", "to-top", "↑ Top");
+const toTop = el("button", "to-top", "Back to top");
 toTop.type = "button";
 toTop.setAttribute("aria-label", "Back to top");
 toTop.addEventListener("click", () => {

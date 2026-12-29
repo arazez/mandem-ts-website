@@ -4,7 +4,7 @@
 // really starts, so a link to watch goes in the channel, and when it stops.
 // Every share is a new stream: the bot hands out the next one each time.
 // Local testing: ?api=http://localhost:39365/gunsmoke-bot/screen (see pic.js).
-import { el, fill, notice, queryParam } from "./ui.js";
+import { el, fill, icon, notice, queryParam } from "./ui.js";
 import { shareFrame } from "./vdo.js";
 
 const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/screen") + "/api";
@@ -23,24 +23,29 @@ const viewers = new Set();
 
 const status = el("p", "pic-message");
 status.setAttribute("role", "status");
-const stopButton = el("button", "btn btn-outline", "Stop sharing");
+const stopButton = el("button", "btn", "Stop sharing");
 stopButton.type = "button";
 stopButton.addEventListener("click", () => stopped("You've stopped sharing."));
-const bar = el("div", "screen-bar", status, stopButton);
 const holder = el("div", "vdo-holder");
 
 // Whether people can hear it, and a boost for a game that plays quietly. The
 // boost is always there, sharing or not (owner's request).
-const IDLE = "Boost sound makes a quiet game louder for people watching. Change it whenever you like, before or while you share.";
+const IDLE = "Makes a quiet game louder for people watching. Change it any time.";
 const MAX_BOOST = 100;
-const soundText = el("span", null, IDLE);
+const soundText = el("span", "muted", IDLE);
 const boost = el("input");
 boost.type = "range";
 boost.min = "0";
 boost.max = "100";
 try { boost.value = localStorage.getItem("shareBoost") || "0"; } catch { boost.value = "0"; /* storage blocked */ }
-const boostText = el("span", "screen-boost");
-const soundBar = el("div", "screen-sound", soundText, el("label", "watch-slider", el("span", null, "Boost sound"), boost, boostText));
+boost.setAttribute("aria-label", "Boost sound");
+const boostText = el("output");
+// The player and everything that controls it, in one panel.
+const panel = el("div", "card screen-panel", holder,
+  el("div", "screen-row", status, stopButton),
+  el("div", "screen-row",
+    el("div", "screen-sound", icon("volume-2"), el("div", null, el("strong", null, "Boost sound"), soundText)),
+    el("div", "screen-boost", boost, boostText)));
 let loudest = 0; // lately, before the boost
 let heard = 0;   // how many times the frame has said how loud it is
 let latest;      // the last thing it said, which may be before the share counts as started
@@ -74,12 +79,12 @@ function sound(peak) {
   }
   if (soundText.textContent !== text) soundText.textContent = text;
 }
-const tips = el("ul", "screen-tips muted",
-  el("li", null, "Press the green button, then pick a window or your whole screen. Leave this page open while you share."),
-  el("li", null, "Anything in what you pick can be seen, messages included. One window is safest."),
-  el("li", null, "For sound, use Chrome or Edge and leave the sound option on when you pick a window or tab. Only that app or tab is heard, so don't pick TeamSpeak. The whole screen has no sound, as it would play everyone's voices back to them."),
-  el("li", null, "To show something else, press Switch window or tab. The link stays the same."),
-  el("li", null, "Nobody watching can see your IP address, and you can't see theirs."));
+const note = (picture, title, text) => el("div", "card perk-card", el("h3", null, icon(picture), title), el("p", "muted", text));
+const notes = el("section", null, el("h2", null, "How it works"), el("div", "screen-notes",
+  note("monitor-up", "Sharing", "Press the green button, then pick a window or your whole screen. To show something else, press Switch window or tab: the link stays the same. Leave this page open while you share."),
+  note("eye", "What people see", "Anything in what you pick can be seen, messages included. One window is safest."),
+  note("volume-2", "Sound", "Use Chrome or Edge, and leave the sound option on when you pick a window or tab. Only that app or tab is heard, so don't pick TeamSpeak. The whole screen has no sound, as it would play everyone's voices back to them."),
+  note("shield", "Privacy", "Nobody watching can see your IP address, and you can't see theirs.")));
 
 async function call(path, body, keepalive = false) {
   const res = await fetch(API + path, {
@@ -203,9 +208,9 @@ async function load() {
       if (cleared.gone || !cleared.page) return ended();
       page = cleared.page;
     }
-    fill(root, bar, holder, soundBar, tips);
+    fill(root, panel, notes);
     ready();
-    say("");
+    say("You're not sharing yet.");
   } catch {
     fill(root, notice("Can't reach the bot right now", "Refresh the page in a minute."));
   }

@@ -2,7 +2,7 @@
 // the supporter list. Data: donations.json via assets/data.js. Who has which
 // perks is on the Perks page only.
 import { loadDonations } from "./data.js";
-import { el, link, fill, loadFailed, formatMoney, updatedNote } from "./ui.js";
+import { el, icon, link, fill, loadFailed, formatMoney, updatedNote } from "./ui.js";
 import { donationStatus, lastOpenDay, openingDay } from "./donation-state.js";
 import { formatDateOnly } from "./time.js";
 
@@ -102,7 +102,7 @@ function render(d) {
     $("perkNote").hidden = false;
   } else if (state === "goal") {
     banner.className = "banner goal";
-    title.textContent = "🎉 Goal reached, thank you!";
+    title.textContent = "Goal reached, thank you!";
     fill(countdown, "Final total: ", el("strong", null, formatMoney(raised, d.currency)), " raised");
     hidePaymentButtons();
   } else {
@@ -120,7 +120,7 @@ function render(d) {
 let helpCount = 0;
 function buildHelp(cta, text) {
   const id = "perk-tip-" + helpCount++;
-  const trigger = el("button", "help-trigger", "ⓘ " + cta);
+  const trigger = el("button", "help-trigger", cta);
   trigger.type = "button";
   trigger.setAttribute("aria-describedby", id);
   const tip = el("span", "help-tip", text);
@@ -135,9 +135,9 @@ function buildHelp(cta, text) {
 function renderPerks(d) {
   const rate = $("perkRate");
   const ratePerks = [
-    ["🖼️", "1 week of control over the TeamSpeak banner photo", "What's the banner?",
+    ["image", "1 week of control over the TeamSpeak banner photo", "What's the banner?",
       "The image on the right in the channel details page, which everyone can see."],
-    ["💬", "1 week of control over the TeamSpeak modal", "What's a modal?",
+    ["message-square", "1 week of control over the TeamSpeak modal", "What's a modal?",
       "The pop-up message everyone sees when they connect. You choose what it says, up to 200 characters."]
   ];
   const rules = [
@@ -147,12 +147,9 @@ function renderPerks(d) {
   ];
 
   fill(rate,
-    el("p", "perk-rate-lead", "Every ", el("span", "rate-amt", formatMoney(1, d.currency)), " you donate gets you"),
-    el("ul", "perk-rate-list", ...ratePerks.map(([icon, text, cta, help]) => {
-      const i = el("span", "perk-icon", icon);
-      i.setAttribute("aria-hidden", "true");
-      return el("li", null, i, el("span", "perk-rate-text", el("strong", null, text), el("br"), buildHelp(cta, help)));
-    })),
+    el("p", "perk-rate-lead", "Every " + formatMoney(1, d.currency) + " you donate gets you"),
+    el("ul", "perk-rate-list", ...ratePerks.map(([picture, text, cta, help]) =>
+      el("li", null, icon(picture), el("span", "perk-rate-text", el("strong", null, text), el("br"), buildHelp(cta, help))))),
     el("p", "perk-rules-head", "How it works"),
     el("ul", "perk-rules", ...rules.map((r) => el("li", null, r)))
   );
@@ -160,8 +157,8 @@ function renderPerks(d) {
   const unlockAmount = (amt) => formatMoney(amt, d.currency) + (amt < d.maxPerPerson ? "+" : "");
   fill($("perkUnlocks"),
     ...[
-      [d.adminMinimum, "🛡️ Server admin", "Level at the owner's discretion"],
-      [d.muteMinimum, "🔇 1-hour mute on any user", "Used before April, it comes back once, on 1 April. Unused ones don't carry over"]
+      [d.adminMinimum, "Server admin", "Level at the owner's discretion"],
+      [d.muteMinimum, "1-hour mute on any user", "Used before April, it comes back once, on 1 April. Unused ones don't carry over"]
     ].map(([amt, title, detail]) =>
       el("div", "unlock-card", el("span", "unlock-amount", unlockAmount(amt)),
         el("span", "unlock-title", title), el("span", "unlock-detail", detail)))
@@ -202,7 +199,7 @@ function renderDonors(d) {
   // Highest rank first; ties keep the file's order.
   const donors = [...d.donors].sort((a, b) => levelRank(a.level) - levelRank(b.level));
   fill($("donorList"), ...donors.map((donor) =>
-    el("li", null, donor.name, donor.level && " ", donor.level && el("span", "amt", "🛡️ " + donor.level))));
+    el("li", null, donor.name, donor.level && " ", donor.level && el("span", "amt", donor.level))));
 }
 
 try {

@@ -8,11 +8,11 @@
 // One person with a Twitch link, or one game: the button goes straight there.
 // Otherwise it goes to the Live now page, which doesn't get the strips (it
 // lists everything).
-// The ✕ hides a strip for this browser tab until someone else goes live or
+// The cross hides a strip for this browser tab until someone else goes live or
 // another game starts.
 // Loaded by layout.js on every page.
 import { loadLive, watchChess } from "./data.js";
-import { el, link } from "./ui.js";
+import { el, icon, link } from "./ui.js";
 
 const HIDDEN_KEY = "liveAlertHidden";
 const CHESS_HIDDEN_KEY = "chessAlertHidden";
@@ -48,7 +48,7 @@ export function showLiveAlert(nav, current) {
 }
 
 function strip(text, cta, onClose) {
-  const close = el("button", "live-alert-close", "✕");
+  const close = el("button", "live-alert-close", icon("x"));
   close.type = "button";
   close.setAttribute("aria-label", "Hide this message");
   const bar = el("div", "live-alert",
@@ -109,8 +109,8 @@ function showChess(place, current, setDot) {
       " are playing chess right now!",
       more ? " (+ " + more + " more " + (more === 1 ? "game" : "games") + ")" : null);
     const cta = more
-      ? link("/live", "live-alert-cta chess", "See all games")
-      : link("https://lichess.org/game/" + games[0].id, "live-alert-cta chess", "Click to watch");
+      ? link("/live", "live-alert-cta", "See all games")
+      : link("https://lichess.org/game/" + games[0].id, "live-alert-cta", "Click to watch");
     bar = strip(text, cta, () => {
       remember(CHESS_HIDDEN_KEY, now);
       shown = "";

@@ -124,7 +124,7 @@ function turnAlert() {
   flashTimer = setInterval(() => {
     if (!document.hidden || !view || !view.yourTurn) return stopFlash();
     lit = !lit;
-    document.title = lit ? "▶ YOUR TURN ◀" : "Your turn · " + BASE_TITLE;
+    document.title = lit ? "YOUR TURN" : "Your turn · " + BASE_TITLE;
   }, 1000);
 }
 
@@ -286,7 +286,7 @@ function render() {
     status.append(el("strong", null, view.yourTurn ? "Your turn" : current.name + "'s turn"));
     const clock = el("span", "uno-clock", countdownText());
     clock.id = "unoClock";
-    const sound = toggleSwitch("🔔 Sound", soundOn, setSound, "A chime when it's your turn. It plays once you've clicked anywhere on this page.");
+    const sound = toggleSwitch("Sound", soundOn, setSound, "A chime when it's your turn. It plays once you've clicked anywhere on this page.");
     status.append(el("span", "uno-status-side", clock, sound));
   }
   parts.push(status);
@@ -310,7 +310,7 @@ function render() {
     el("span", "muted small", "Top card"),
     el("strong", null, cardName(view.top)),
     el("span", "uno-colour-note" + (view.colour ? " uno-text-" + view.colour : ""), colourNote),
-    el("span", "muted small", view.direction === 1 ? "Play goes down the list ↓" : "Play goes up the list ↑")));
+    el("span", "muted small", view.direction === 1 ? "Play goes down the list" : "Play goes up the list")));
   top.setAttribute("aria-label", "Top card: " + cardName(view.top) + ". " + colourNote + ".");
   const players = el("ol", "uno-players", ...view.players.map((p) =>
     el("li", (p.turn ? "turn" : "") + (p.you ? " you" : ""),
@@ -343,15 +343,15 @@ function render() {
     }));
 
     const actions = el("div", "uno-actions");
-    const draw = el("button", "btn btn-outline", "Draw");
+    const draw = el("button", "btn", "Draw");
     draw.type = "button";
     draw.disabled = !canAct || Boolean(view.drawn);
     draw.addEventListener("click", () => move({ action: "draw" }));
-    const pass = el("button", "btn btn-outline", "Pass");
+    const pass = el("button", "btn", "Pass");
     pass.type = "button";
     pass.disabled = !canAct || !view.drawn;
     pass.addEventListener("click", () => move({ action: "pass" }));
-    const quit = el("button", "btn btn-outline uno-quit", quitArmed ? "Press again to quit" : "Quit");
+    const quit = el("button", "btn uno-quit", quitArmed ? "Press again to quit" : "Quit");
     quit.type = "button";
     quit.disabled = busy;
     quit.addEventListener("click", () => {
@@ -396,7 +396,7 @@ function playAgain() {
   const next = view.next;
   const box = el("div", "uno-again");
   if (!next) {
-    box.append(button("Play again", "btn uno-again-btn", "again"),
+    box.append(button("Play again", "btn btn-main", "again"),
       el("p", "muted small", "Opens a new game in the same channel. Everyone there is invited, and this game's players can join from here."));
     return box;
   }
@@ -406,10 +406,10 @@ function playAgain() {
   }
   box.append(el("p", null, el("strong", null, (next.hosting ? "You" : next.host) + " opened a new game. "), "In it: " + next.players.join(", ") + "."));
   const row = el("div", "uno-actions");
-  if (!next.joined) row.append(button("Join", "btn uno-again-btn", "join"));
+  if (!next.joined) row.append(button("Join", "btn btn-main", "join"));
   else {
-    if (next.hosting) row.append(button("Start", "btn uno-again-btn", "start", next.players.length < 2));
-    row.append(button("Leave", "btn btn-outline", "leave"));
+    if (next.hosting) row.append(button("Start", "btn btn-main", "start", next.players.length < 2));
+    row.append(button("Leave", "btn", "leave"));
   }
   box.append(row);
   const waiting = next.hosting
@@ -437,7 +437,7 @@ function colourPicker(card) {
     button.addEventListener("click", () => move({ action: "play", card, choose: colour }));
     row.append(button);
   });
-  const cancel = el("button", "btn btn-outline", "Cancel");
+  const cancel = el("button", "btn", "Cancel");
   cancel.type = "button";
   cancel.addEventListener("click", () => {
     picking = null;

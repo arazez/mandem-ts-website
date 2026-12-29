@@ -3,8 +3,11 @@
 // Move: arrow keys / A-D, mouse or touch. Start: Space, Enter, click or tap.
 // The best score is kept in this browser only.
 
-const W = 640;
+import { drawLemon, drawBomb, drawBasket } from "./lemon.js";
+
+// The game is H tall in its own units; W follows the shape of the space there is.
 const H = 360;
+let W = 640;
 const BASKET_Y = H - 46;
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -19,9 +22,18 @@ let best = 0;
 try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) { /* not saved, that's fine */ }
 
 function resize() {
-  const width = Math.min(W, canvas.parentElement.clientWidth);
+  // As wide as the page, and short enough that the basket is always on screen.
+  const width = canvas.parentElement.clientWidth;
+  const top = canvas.getBoundingClientRect().top + window.scrollY;
+  const height = Math.max(300, Math.min(width * 9 / 16, window.innerHeight - top - 60));
   const dpr = window.devicePixelRatio || 1;
-  scale = width / W;
+  const before = W;
+  scale = height / H;
+  W = width / scale;
+  // Resized in the middle of a game: everything keeps its place across.
+  basket.x *= W / before;
+  items.forEach((it) => { it.x *= W / before; });
+  targetX = null;
   canvas.style.width = width + "px";
   canvas.style.height = H * scale + "px";
   canvas.width = Math.round(width * dpr);
@@ -53,7 +65,7 @@ function spawn() {
 function update(dt) {
   clock += dt;
   // Move the basket: keys push it; mouse/touch pull it toward the pointer.
-  const speed = 460;
+  const speed = 460 * Math.max(1, W / 640);
   if (keys.has("left")) basket.x -= speed * dt;
   if (keys.has("right")) basket.x += speed * dt;
   if (targetX !== null && !keys.size) basket.x += (targetX - basket.x) * Math.min(1, dt * 14);
@@ -95,19 +107,8 @@ function css(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-function emoji(char, x, y, size, angle = 0) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.font = `${size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(char, 0, 0);
-  ctx.restore();
-}
-
-function text(str, x, y, size, color, weight = 600) {
-  ctx.font = `${weight} ${size}px Rubik, system-ui, sans-serif`;
+function text(str, x, y, size, color, weight = 700) {
+  ctx.font = `${weight} ${size}px "Hanken Grotesk", system-ui, sans-serif`;
   ctx.fillStyle = color;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -122,24 +123,27 @@ function draw() {
   ctx.fillRect(0, H - 14, W, 2);
 
   if (state === "ready") {
-    emoji("🍋", W / 2, 110, 64, Math.sin(performance.now() / 400) * 0.3);
-    text("Lemon Drop", W / 2, 185, 34, textColor, 800);
+    drawLemon(ctx, W / 2, 110, 72, Math.sin(performance.now() / 400) * 0.3);
+    text("Lemon Drop", W / 2, 185, 34, textColor);
     text("Catch the lemons, dodge the bombs.", W / 2, 225, 17, dim, 400);
     text("Press Space or tap to play", W / 2, 265, 18, orange);
     return;
   }
 
-  items.forEach((it) => emoji(it.bomb ? "💣" : "🍋", it.x, it.y, 34, it.bomb ? 0 : Math.sin(it.spin) * 0.4));
-  emoji("🧺", basket.x, BASKET_Y, 52);
+  items.forEach((it) => {
+    if (it.bomb) drawBomb(ctx, it.x, it.y, 38);
+    else drawLemon(ctx, it.x, it.y, 38, Math.sin(it.spin) * 0.4);
+  });
+  drawBasket(ctx, basket.x, BASKET_Y, 64);
 
-  text("🍋 " + score, 44, 24, 18, textColor);
-  text("❤️".repeat(Math.max(0, lives)), W - 60, 24, 16, textColor);
+  text("Lemons " + score, 60, 24, 15, textColor);
+  text("Lives " + Math.max(0, lives), W - 50, 24, 15, textColor);
   text("Best " + Math.max(best, score), W / 2, 24, 15, dim, 400);
 
   if (state === "over") {
     ctx.fillStyle = bg + "e6";
     ctx.fillRect(0, 0, W, H);
-    text("Squeezed!", W / 2, 130, 38, textColor, 800);
+    text("Squeezed!", W / 2, 130, 38, textColor);
     text(`You caught ${score} lemon${score === 1 ? "" : "s"}.` + (score > 0 && score >= best ? " New best!" : ""), W / 2, 180, 18, dim, 400);
     text("Press Space or tap to play again", W / 2, 230, 18, orange);
   }
