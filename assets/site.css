@@ -1156,12 +1156,9 @@ details.faq { scroll-margin-top: 5rem; }
 
 #commands.searching { min-height: 100vh; }
 
-/* Search box above the side index: stays put while the index scrolls */
+/* Search box above the side index: outside the part that scrolls */
 .cmd-search-box {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--bg);
+  flex: none;
   padding: 3px 3px 0.75rem;
 }
 
@@ -1195,11 +1192,18 @@ details.faq { scroll-margin-top: 5rem; }
 .toc {
   position: sticky;
   top: 4.5rem;
+  display: flex;
+  flex-direction: column;
   max-height: calc(100vh - 5.5rem);
+  font-size: 0.88rem;
+}
+
+/* Only the index scrolls, so its scrollbar starts below the search box */
+.toc-box {
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
-  font-size: 0.88rem;
 }
 
 .toc summary {
@@ -1246,11 +1250,11 @@ details.faq { scroll-margin-top: 5rem; }
 
   .toc {
     position: static;
+    display: block;
     max-height: none;
-    overflow: visible;
   }
 
-  .cmd-search-box { position: static; padding: 0 0 0.75rem; }
+  .cmd-search-box { padding: 0 0 0.75rem; }
 
   .to-top {
     display: block;
@@ -1276,6 +1280,7 @@ details.faq { scroll-margin-top: 5rem; }
   .to-top.show { opacity: 1; visibility: visible; }
 
   .toc-box {
+    overflow: visible;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
