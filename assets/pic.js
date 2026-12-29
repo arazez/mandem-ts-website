@@ -1,7 +1,9 @@
 // Sharing page for pictures (!pic). The bot sends each person a private link,
 // mandem.arazez.com/pic#<token>; the token after # never reaches GitHub.
-// Whatever they paste, drop or choose here goes to the bot, which posts a
-// link to it in the channel they're in and deletes it after a day.
+// Whatever they paste, drop or choose here waits until they say who gets it:
+// everyone in their channel, or people they pick from those online. Then it
+// goes to the bot, which sends its link there and deletes it after a day. The
+// bot leaves people in locked channels off the list, and checks again itself.
 // Every picture is redrawn before it's sent, so hidden details such as where
 // a photo was taken never leave this computer. It goes as a PNG, or a JPEG if
 // it was one: the only two kinds the bot takes.
@@ -17,10 +19,16 @@ let token = TOKEN.test(window.location.hash) ? window.location.hash.slice(1) : n
 const root = document.getElementById("pic");
 const lead = document.getElementById("picLead");
 
+const PEOPLE_MS = 10_000; // how often the list of who's online is brought up to date
+const SEARCH_FROM = 9;    // people online before the list gets a search box
+
 let page = null;     // whose page this is and their pictures, from the bot
-let sending = null;  // { name, percent } while one is on its way
-let message = null;  // { good, text }: what became of the last one
-const queue = [];    // files waiting their turn: the bot takes one at a time
+let sending = null;  // { at, of, percent } while pictures are on their way
+let message = null;  // { good, text }: what became of the last ones
+let waiting = [];    // pictures not sent yet: { blob, url }
+let online = null;   // the bot's { message, channel, people }
+const picked = new Map(); // id → nickname of the people chosen
+const recent = new Set(); // ids sent to from this page, listed first next time
 
 const chooser = el("input");
 chooser.type = "file";
@@ -63,10 +71,10 @@ async function prepare(file) {
 }
 
 // XMLHttpRequest, because fetch can't say how much has been sent.
-function upload(blob) {
+function upload(blob, to) {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
-    request.open("POST", API + "/share");
+    request.open("POST", API + "/share" + (to ? "?to=" + to.join(",") : ""));
     request.setRequestHeader("Authorization", "Bearer " + token);
     request.setRequestHeader("Content-Type", blob.type);
     request.responseType = "json";
@@ -85,42 +93,103 @@ function upload(blob) {
   });
 }
 
-function add(files) {
+async function add(files) {
   if (!page || !files.length) return;
-  queue.push(...files);
-  if (!sending) sendAll();
+  const first = !waiting.length;
+  message = null;
+  for (const file of files) {
+    try {
+      const blob = await prepare(file);
+      waiting.push({ blob, url: URL.createObjectURL(blob) });
+    } catch (error) {
+      message = { good: false, text: error.message };
+    }
+  }
+  render();
+  if (!first || !waiting.length || sending) return;
+  await refreshPeople();
+  // So Ctrl+V then Enter shares with the channel.
+  if (document.activeElement === document.body) picker.channel.focus();
 }
 
-async function sendAll() {
-  message = null;
+function drop(picture) {
+  URL.revokeObjectURL(picture.url);
+  waiting = waiting.filter((one) => one !== picture);
+  if (!waiting.length) picked.clear();
+}
+
+const listed = (names) => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names.at(-1);
+
+// Sends every waiting picture, to the people picked or, without any, to the
+// channel. One that fails stays waiting, so it can be tried again.
+async function sendAll(people) {
+  if (sending || !waiting.length || !token) return;
+  const batch = [...waiting];
+  const to = people && [...people.keys()];
+  const missed = new Set();
   let shared = 0;
   let problem = null;
-  while (queue.length && token) {
-    const file = queue.shift();
-    sending = { percent: 0 };
+  message = null;
+  for (const [i, picture] of batch.entries()) {
+    sending = { at: i + 1, of: batch.length, percent: 0 };
     render();
     try {
-      const answer = await upload(await prepare(file));
+      const answer = await upload(picture.blob, to);
       if (answer.gone) {
-        queue.length = 0;
         page = null;
-      } else {
-        page = answer.page;
-        if (answer.message) throw new Error(answer.message);
-        shared += 1;
+        break;
       }
+      page = answer.page;
+      if (answer.message) throw new Error(answer.message);
+      (answer.missed || []).forEach((id) => missed.add(id));
+      shared += 1;
+      drop(picture);
     } catch (error) {
       // One bad picture doesn't stop the rest; no connection does.
       problem = error.message;
-      if (error.offline) queue.length = 0;
+      if (error.offline) break;
     }
-    const posted = shared === 1 ? "Posted in your channel." : shared + " pictures posted in your channel.";
-    if (problem) message = { good: false, text: shared ? posted + " But not all of them: " + problem : problem };
-    else if (shared) message = { good: true, text: posted };
   }
   sending = null;
+  if (shared) {
+    const what = batch.length === 1 ? "" : shared + (shared === 1 ? " picture " : " pictures ");
+    const got = to && to.filter((id) => !missed.has(id)).map((id) => people.get(id));
+    let text = (what || "") + (to ? "sent" + (got.length ? " to " + listed(got) : "") : "posted in your channel") + ".";
+    text = text[0].toUpperCase() + text.slice(1);
+    if (missed.size) text += " " + listed([...missed].map((id) => people.get(id))) + " didn't get " + (batch.length === 1 ? "it" : "every one") + ": they've left, or are in a locked channel.";
+    if (problem) text += " Not all of them went: " + problem;
+    message = { good: !problem && !missed.size, text };
+    (to || []).forEach((id) => recent.add(id));
+  } else if (problem) message = { good: false, text: problem };
   render();
+  if (waiting.length) refreshPeople();
 }
+
+let asking = false;
+async function refreshPeople() {
+  if (asking || !page || !token) return;
+  asking = true;
+  try {
+    const answer = await call("/people");
+    if (answer.gone) page = null;
+    else online = answer;
+  } catch {
+    online = online || { message: "Can't reach the bot right now. Trying again.", channel: null, people: [] };
+  }
+  asking = false;
+  if (online && !online.message) {
+    const here = new Set(online.people.map((p) => p.id));
+    [...picked.keys()].filter((id) => !here.has(id) && !sending).forEach((id) => picked.delete(id));
+  }
+  if (page) renderPicker();
+  else render();
+}
+setInterval(() => {
+  if (waiting.length && !sending && !document.hidden) refreshPeople();
+}, PEOPLE_MS);
+document.addEventListener("visibilitychange", () => {
+  if (waiting.length && !sending && !document.hidden) refreshPeople();
+});
 
 async function remove(number) {
   try {
@@ -133,6 +202,94 @@ async function remove(number) {
   render();
 }
 
+// Who gets it. Made once and kept, so a refresh of the list never takes the
+// focus or what someone is typing.
+const button = (className, text, onClick) => {
+  const made = el("button", className, text);
+  made.type = "button";
+  made.addEventListener("click", onClick);
+  return made;
+};
+const picker = {
+  channel: button("btn pic-go", "", () => sendAll(null)),
+  people: button("btn pic-go", "", () => picked.size && sendAll(new Map(picked))),
+  channelName: el("strong"),
+  channelCount: el("span", "muted"),
+  search: el("input", "pic-search"),
+  list: el("div", "pic-people"),
+  problem: el("p", "pic-message bad"),
+};
+picker.search.type = "search";
+picker.search.placeholder = "Find someone";
+picker.search.setAttribute("aria-label", "Find someone");
+picker.search.autocomplete = "off";
+picker.search.addEventListener("input", renderPicker);
+picker.search.addEventListener("keydown", (e) => {
+  // Enter picks the first match, ready to type the next name.
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const first = matches()[0];
+  if (!first || !picker.search.value.trim()) return;
+  picked.set(first.id, first.nickname);
+  picker.search.value = "";
+  renderPicker();
+});
+picker.list.setAttribute("role", "group");
+picker.list.setAttribute("aria-label", "People online");
+picker.problem.setAttribute("role", "status");
+picker.choices = el("div", "pic-choices",
+  el("section", "pic-choice pic-choice-channel", el("div", null, picker.channelName, picker.channelCount), picker.channel),
+  el("section", "pic-choice", el("div", null, el("strong", null, "Only people you pick"), el("span", "muted", "The bot messages each of them the picture. Anyone in a locked channel isn't listed.")),
+    picker.search, picker.list, picker.people));
+picker.root = el("div", null, picker.problem, picker.choices);
+
+function matches() {
+  const typed = picker.search.value.trim().toLowerCase();
+  const rank = (p) => recent.has(p.id) ? 0 : p.here ? 1 : 2;
+  return (online ? online.people : [])
+    .filter((p) => p.nickname.toLowerCase().includes(typed))
+    .sort((a, b) => rank(a) - rank(b)); // the bot sends them by name, and a sort keeps that
+}
+
+function renderPicker() {
+  const busy = Boolean(sending);
+  const refused = online && online.message;
+  picker.problem.hidden = !refused;
+  picker.problem.textContent = refused || "";
+  picker.choices.hidden = Boolean(refused);
+  const channel = online && online.channel;
+  const others = channel ? channel.others : 0;
+  picker.channelName.textContent = channel ? "Everyone in " + channel.name : "Everyone in your channel";
+  picker.channelCount.textContent = !channel ? "Checking who's there…" : others === 0 ? "Nobody else is there right now." : others === 1 ? "1 other person is there." : others + " other people are there.";
+  picker.channel.textContent = "Post in channel";
+  picker.channel.disabled = busy || !channel;
+
+  const everyone = online ? online.people : [];
+  picker.search.hidden = everyone.length < SEARCH_FROM && !picker.search.value;
+  const focused = picker.list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  const chips = matches().map((p) => {
+    const on = picked.has(p.id);
+    const tick = el("span", "pic-tick", on ? "✓" : "+");
+    tick.setAttribute("aria-hidden", "true");
+    const chip = button("pic-person" + (on ? " on" : ""), null, () => {
+      if (on) picked.delete(p.id);
+      else picked.set(p.id, p.nickname);
+      renderPicker();
+    });
+    fill(chip, tick, el("span", "pic-name", p.nickname), p.here && el("span", "pic-here", "in your channel"));
+    chip.dataset.id = p.id;
+    chip.setAttribute("aria-pressed", String(on));
+    chip.disabled = busy;
+    return chip;
+  });
+  fill(picker.list, ...(chips.length ? chips : [el("p", "muted", !online ? "Loading…" : everyone.length ? "Nobody online by that name." : "Nobody else is online right now.")]));
+  if (focused) [...picker.list.children].find((chip) => chip.dataset.id === focused)?.focus();
+
+  const names = [...picked.values()];
+  picker.people.textContent = !names.length ? "Pick someone first" : "Send to " + (names.length > 3 ? names.length + " people" : listed(names));
+  picker.people.disabled = busy || !names.length;
+}
+
 function render() {
   if (!page) {
     lead.textContent = "Your own page for sharing screenshots in TeamSpeak.";
@@ -141,31 +298,45 @@ function render() {
   }
   lead.textContent = "Sharing as " + page.nickname + ". Keep this page open for next time.";
 
-  const choose = el("button", "btn btn-outline", "Choose a picture");
-  choose.type = "button";
+  const choose = button("btn btn-outline", waiting.length ? "Add another" : "Choose a picture", () => chooser.click());
   choose.disabled = Boolean(sending);
-  choose.addEventListener("click", () => chooser.click());
-  const zone = el("div", "card pic-zone",
-    el("p", "pic-big", sending ? (sending.percent < 100 ? "Sending… " + sending.percent + "%" : "Posting…") : "Press Ctrl+V to share"),
-    el("p", "muted", "Take a screenshot with Win+Shift+S, then paste it here. It's posted straight away in the channel you're in."),
-    choose);
-  zone.setAttribute("aria-live", "polite");
+  let zone;
+  if (waiting.length) {
+    const previews = el("div", "pic-previews", ...waiting.map((picture, i) => {
+      const image = el("img");
+      image.src = picture.url;
+      image.alt = "Picture " + (i + 1) + " to send";
+      const cross = button("pic-remove", "✕", () => {
+        drop(picture);
+        render();
+      });
+      cross.setAttribute("aria-label", "Don't send picture " + (i + 1));
+      cross.disabled = Boolean(sending);
+      return el("div", "pic-preview", image, cross);
+    }));
+    const progress = sending && (sending.of > 1 ? "Sending " + sending.at + " of " + sending.of + "… " : "Sending… ") + sending.percent + "%";
+    zone = el("div", "card pic-tray", el("h2", null, progress || "Who gets " + (waiting.length === 1 ? "it?" : "these " + waiting.length + "?")), previews, choose, picker.root);
+    renderPicker();
+  } else {
+    zone = el("div", "card pic-zone",
+      el("p", "pic-big", "Press Ctrl+V to share"),
+      el("p", "muted", "Take a screenshot with Win+Shift+S, then paste it here. You choose who gets it before it's sent."),
+      choose);
+  }
 
   const said = message && el("p", "pic-message " + (message.good ? "good" : "bad"), message.text);
   if (said) said.setAttribute("role", "status");
 
   const list = el("ul", "pic-list");
   page.pictures.filter((p) => /^[A-Za-z0-9_-]{24}$/.test(p.id)).forEach((p) => {
-    const button = el("button", "btn btn-outline", "Delete");
-    button.type = "button";
-    button.setAttribute("aria-label", "Delete picture " + p.number);
-    button.addEventListener("click", () => {
-      button.disabled = true;
+    const erase = button("btn btn-outline", "Delete", () => {
+      erase.disabled = true;
       remove(p.number);
     });
+    erase.setAttribute("aria-label", "Delete picture " + p.number);
     const open = link("/picture#" + p.id, null, "Picture " + p.number);
     open.target = "_blank";
-    list.append(el("li", null, el("span", null, open, " ", el("span", "muted", "shared " + formatUkMoment(new Date(p.sharedAt)))), button));
+    list.append(el("li", null, el("span", null, open, " ", el("span", "muted", (p.sentTo ? "sent to " + listed(p.sentTo) : "posted in a channel") + ", " + formatUkMoment(new Date(p.sharedAt)))), erase));
   });
   const yours = page.pictures.length > 0 && el("section", "pic-yours", el("h2", null, "Your pictures"), list,
     el("p", "muted small", "Each one is deleted a day after you shared it. Anyone with its link can see it until then."));
@@ -176,6 +347,7 @@ function render() {
 document.addEventListener("paste", (e) => {
   if (!page) return;
   const files = [...(e.clipboardData ? e.clipboardData.files : [])];
+  if (!files.length && e.target === picker.search) return; // a name
   e.preventDefault();
   if (files.length) return add(files);
   message = { good: false, text: "There's no picture to paste. Take a screenshot with Win+Shift+S first." };
@@ -209,6 +381,9 @@ window.addEventListener("hashchange", () => {
   if (!TOKEN.test(window.location.hash)) return;
   token = window.location.hash.slice(1);
   message = null;
+  online = null;
+  picked.clear(); // the ids only work with the link they came with
+  recent.clear();
   load();
 });
 load();

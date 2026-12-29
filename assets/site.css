@@ -1819,6 +1819,68 @@ code.cmd.copyable:focus-visible {
 .pic-zone { text-align: center; padding: 3rem 1.5rem; border: 2px dashed var(--border); }
 .dragging .pic-zone { border-color: var(--orange); background: var(--orange-dim); }
 .pic-big { margin: 0 0 0.4rem; font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Pictures waiting to be sent, and who gets them. */
+.pic-tray { padding: 1.5rem; }
+.dragging .pic-tray { border-color: var(--orange); }
+.pic-tray h2 { margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
+.pic-tray .btn { min-width: 0; padding: 0.6rem 1.2rem; font-size: 1rem; overflow-wrap: anywhere; }
+.pic-go { background: var(--orange); color: var(--bg); }
+.pic-go:hover:not(:disabled) { background: var(--orange-hover); }
+.pic-previews { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0 0 1rem; }
+.pic-preview { position: relative; }
+.pic-preview img { display: block; max-width: 100%; max-height: 12rem; border: 1px solid var(--border); border-radius: 8px; }
+.pic-preview:not(:only-child) img { max-height: 7rem; }
+.pic-remove {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: #000c;
+  color: #fff;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.pic-remove:hover:not(:disabled) { background: #e53935; }
+.pic-choices { display: grid; gap: 1rem; margin: 1.2rem 0 0; }
+.pic-choices[hidden], .pic-search[hidden], .pic-message[hidden] { display: none; }
+.pic-choice { margin: 0; display: grid; gap: 0.8rem; justify-items: start; padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-alt); }
+.pic-choice > div:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.pic-choice-channel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.pic-search {
+  width: 100%;
+  max-width: 22rem;
+  font: inherit;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+.pic-people { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; max-height: 16rem; overflow-y: auto; padding: 0.3rem; margin: -0.3rem; }
+.pic-people p { margin: 0; }
+.pic-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+}
+.pic-person:hover:not(:disabled) { border-color: var(--orange); }
+.pic-person.on { border-color: var(--orange); background: var(--orange-dim); font-weight: 600; }
+.pic-person:disabled { opacity: 0.6; cursor: default; }
+.pic-tick { color: var(--orange); font-weight: 800; width: 0.8rem; text-align: center; }
+.pic-name { overflow-wrap: anywhere; text-align: left; }
+.pic-here { font-size: 0.8rem; font-weight: 400; color: var(--text-dim); white-space: nowrap; }
 .pic-message { margin: 0.9rem 0 0; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
 .pic-message.good { color: var(--green); }
 .pic-message.bad { color: #e53935; }
