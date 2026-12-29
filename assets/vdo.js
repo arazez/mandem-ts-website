@@ -7,6 +7,10 @@ import { el } from "./ui.js";
 
 const VDO = "https://vdo.ninja";
 const COMMON = "relay&cleanoutput&nosettings";
+// Kilobits a second for each viewer; VDO.Ninja's own choice is 2500. 4000 is the
+// most it allows through its relay. Not "scale=100" (always full size): measured,
+// it only spread the same data over more pixels, and very busy scenes stuttered.
+const RATE = 4000;
 
 // Runs inside the sharer's frame (their "b64js" option, for pages that embed
 // it), before anything is shared:
@@ -136,11 +140,14 @@ const usable = (stream) => Boolean(stream) && /^[a-z0-9]{8,64}$/.test(stream.id)
 // TeamSpeak; a tab's or a window's own sound still goes.
 export function shareFrame(stream, onEvent) {
   if (!usable(stream)) throw new Error("That stream makes no sense");
-  return vdoFrame(VDO + "/?push=" + stream.id + "&screenshare&audiodevice=0&systemaudio=exclude&maxviewers=10&" + COMMON + "&b64js=" + EXTRAS + "#p=" + stream.password,
+  return vdoFrame(VDO + "/?push=" + stream.id + "&screenshare&audiodevice=0&systemaudio=exclude&maxviewers=10&outboundvideobitrate=" + RATE + "&" + COMMON + "&b64js=" + EXTRAS + "#p=" + stream.password,
     "display-capture; autoplay", "Pick what to share", onEvent);
 }
 
 export function watchFrame(stream, name, onEvent) {
   if (!usable(stream)) throw new Error("That stream makes no sense");
-  return vdoFrame(VDO + "/?view=" + stream.id + "&" + COMMON + "#p=" + stream.password, "autoplay; fullscreen", name + "'s screen", onEvent);
+  // The picture is sent at the size of the player. Without "dpr" that ignores
+  // Windows display scaling (125%, 150%), and arrives too small and blurry.
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  return vdoFrame(VDO + "/?view=" + stream.id + "&videobitrate=" + RATE + "&dpr=" + dpr + "&" + COMMON + "#p=" + stream.password, "autoplay; fullscreen", name + "'s screen", onEvent);
 }
