@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T02:31:12Z",
+  "updatedAt": "2026-12-29T04:57:43Z",
   "trivia": [
     {
       "name": "arazez",
@@ -44,9 +44,9 @@
   ],
   "chess": [
     {
-      "name": "mfk",
-      "rating": 885,
-      "won": 5,
+      "name": "mfk1",
+      "rating": 896,
+      "won": 6,
       "drawn": 0,
       "lost": 0
     },
@@ -66,10 +66,10 @@
     },
     {
       "name": "t.u.r.k.s",
-      "rating": 783,
+      "rating": 772,
       "won": 1,
       "drawn": 0,
-      "lost": 3
+      "lost": 4
     },
     {
       "name": "Faux",
