@@ -377,15 +377,16 @@
       id: 'share', x: -2900, y: 3200, r: -2,
       eyebrow: '!screenshare · !pic',
       title: 'Show your channel',
-      lede: 'Share your screen or a screenshot with the people in your channel, or send a screenshot to just the people you pick. It opens in their browser, so there\'s nothing to install.',
+      lede: 'Share your screen or a screenshot with the people in your channel, or just the people you pick. It opens in their browser, so there\'s nothing to install.',
       children: [
         { title: 'Your screen', html: `
           <ul>
             <li>Send <code>!screenshare</code> and open the link the bot gives you in Chrome, Edge or Firefox, on a computer.</li>
+            <li>Choose who can watch: your channel, or people you pick from those online.</li>
             <li>Press the green button and pick a window, a browser tab or your whole screen.</li>
-            <li>The bot posts a link to watch in your channel, for up to 10 people.</li>
+            <li>The bot sends them a link to watch, for up to 10 people.</li>
           </ul>
-          <p class="note">For sound, share a window or tab from Chrome or Edge. <code>!screenshare stop</code> ends it.</p>` },
+          <p class="note">Pick Games or Videos for the best picture. For sound, share a window or tab from Chrome or Edge. <code>!screenshare stop</code> ends it.</p>` },
         { title: 'A picture', html: `
           <ul>
             <li>Send <code>!pic</code> and open the link the bot gives you.</li>

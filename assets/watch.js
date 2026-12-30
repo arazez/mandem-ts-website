@@ -18,6 +18,8 @@ let share = null;  // what the bot says about it
 let vdo = null;
 let timer = null;
 let slow = null;
+const waiting = el("p", "pic-message");
+waiting.setAttribute("role", "status");
 
 async function ask() {
   const id = window.location.hash.slice(1);
@@ -41,12 +43,19 @@ function over() {
   share = null;
   title.textContent = "Watch a screen";
   lead.textContent = "Shared from TeamSpeak.";
-  fill(root, notice(name ? name + " has stopped sharing" : "This share is over", "If it starts again, a new link is posted in the channel."));
+  fill(root, notice(name ? name + " has stopped sharing" : "This share is over", "If it starts again, there'll be a new link."));
 }
 
 async function check() {
   try {
-    if (!(await ask()) && share) over();
+    const now = await ask();
+    if (!share) return;
+    if (!now) return over();
+    if (vdo && now.quality !== share.quality) {
+      share = now;
+      connecting("The picture quality is changing…");
+      vdo.setQuality(share.quality);
+    }
   } catch { /* the bot is away for a moment: the picture doesn't need it */ }
 }
 
@@ -129,13 +138,19 @@ function resizable(player, frame) {
   if (saved("screenSize")) size((saved("screenSize") / 100) * room());
 }
 
+function connecting(text) {
+  waiting.textContent = text;
+  clearTimeout(slow);
+  slow = setTimeout(() => {
+    waiting.textContent = "Still connecting. If nothing shows, refresh the page; it may also be full (10 people at most).";
+  }, SLOW_MS);
+}
+
 function watch() {
-  const waiting = el("p", "pic-message", "Connecting…");
-  waiting.setAttribute("role", "status");
   const wide = el("button", "btn", "Full screen");
   wide.type = "button";
   const sound = soundControls();
-  vdo = watchFrame(share.stream, share.nickname, (action, value) => {
+  vdo = watchFrame(share.stream, share.nickname, share.quality, (action, value) => {
     if (/track-added$/.test(action)) sound.apply();
     if (action === "new-video-track-added") {
       clearTimeout(slow);
@@ -144,9 +159,7 @@ function watch() {
   });
   const { frame } = vdo;
   wide.addEventListener("click", () => frame.requestFullscreen().catch(() => {}));
-  slow = setTimeout(() => {
-    waiting.textContent = "Still connecting. If nothing shows, refresh the page; it may also be full (10 people at most).";
-  }, SLOW_MS);
+  connecting("Connecting…");
   timer = setInterval(check, CHECK_MS);
   const player = el("div", "watch-player", el("div", "vdo-holder", frame));
   fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, wide)), player);

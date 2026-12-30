@@ -1,15 +1,18 @@
 // Sharing page for screens (!screenshare). The bot sends each person a private
 // link, mandem.arazez.com/screen#<token>; the token never reaches GitHub.
 // VDO.Ninja's frame does the sharing (vdo.js). This page tells the bot when it
-// really starts, so a link to watch goes in the channel, and when it stops.
+// really starts, so a link to watch goes in the channel or privately to the
+// people picked here, and when it stops.
 // Every share is a new stream: the bot hands out the next one each time.
 // Local testing: ?api=http://localhost:39365/gunsmoke-bot/screen (see pic.js).
 import { el, fill, icon, notice, queryParam } from "./ui.js";
+import { button, listed, peoplePicker } from "./people-picker.js";
 import { shareFrame } from "./vdo.js";
 
 const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/screen") + "/api";
 const TOKEN = /^#[A-Za-z0-9_-]{24}$/;
 const REPORT_MS = 10000;
+const PEOPLE_MS = 10000; // how often the list of who's online is brought up to date
 let token = TOKEN.test(window.location.hash) ? window.location.hash.slice(1) : null;
 
 const root = document.getElementById("screen");
@@ -28,6 +31,145 @@ stopButton.type = "button";
 stopButton.addEventListener("click", () => stopped("You've stopped sharing."));
 const holder = el("div", "vdo-holder");
 
+const remembered = (key, choices) => {
+  try {
+    const value = localStorage.getItem(key);
+    return choices.includes(value) ? value : choices[0];
+  } catch { return choices[0]; /* storage blocked */ }
+};
+const remember = (key, value) => {
+  try { localStorage.setItem(key, value); } catch { /* not remembered, that's fine */ }
+};
+// Two buttons, one of them on.
+function choice(label, options, current, onChange) {
+  const buttons = Object.entries(options).map(([value, text]) => {
+    const made = button("", text, () => {
+      if (made.getAttribute("aria-pressed") === "true") return;
+      buttons.forEach((one) => one.setAttribute("aria-pressed", String(one === made)));
+      onChange(value);
+    });
+    made.setAttribute("aria-pressed", String(value === current));
+    return made;
+  });
+  const row = el("div", "version-switch", ...buttons);
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", label);
+  return row;
+}
+const setting = (picture, title, text, control) => el("div", "screen-row",
+  el("div", "screen-sound", icon(picture), el("div", null, el("strong", null, title), text)), control);
+
+// What the picture is tuned for (vdo.js). It can change while sharing.
+const QUALITY_TEXT = {
+  games: "Smooth when the picture moves fast, at 900p.",
+  videos: "Sharper, at 1080p. Best for YouTube and films.",
+};
+let quality = remembered("shareQuality", ["games", "videos"]);
+const qualityText = el("span", "muted", QUALITY_TEXT[quality]);
+const qualityRow = setting("monitor-up", "Picture quality", qualityText, choice("Picture quality", { games: "Games", videos: "Videos" }, quality, (value) => {
+  quality = value;
+  remember("shareQuality", value);
+  qualityText.textContent = QUALITY_TEXT[value];
+  if (vdo) vdo.setQuality(value);
+  if (page && page.sharing) report();
+}));
+
+// Who gets the link to watch. Chosen before sharing; once it's going, it can
+// be sent to more people. Nobody picked means nobody gets it: a share meant
+// for some people must never end up in the channel.
+let audience = remembered("shareWith", ["channel", "people"]);
+let sendTo;          // this share's: undefined until chosen, null for the channel, or a list of ids
+let inviting = false;
+let trouble = "";    // who didn't get the link, or why it wasn't sent: stays until the next try
+let adding = false;  // "Send to more people" is open
+const whoText = el("span", "muted");
+const whoSwitch = choice("Who can watch", { channel: "My channel", people: "People I pick" }, audience, (value) => {
+  audience = value;
+  remember("shareWith", value);
+  showWho();
+  if (value === "people") picker.refresh();
+});
+const more = button("btn", "Send to more people", () => {
+  adding = !adding;
+  showWho();
+  if (adding) picker.refresh();
+});
+const picker = peoplePicker({
+  ask: () => (page && token ? call("/people") : null),
+  onChannel: () => sendLink(null),
+  onPeople: (people) => sendLink([...people.keys()], people),
+  onGone: () => ended(),
+  onPick: () => showWho(),
+});
+const pickerBox = el("div", "screen-people", picker.root);
+const whoBox = el("div", null, setting("eye", "Who can watch", whoText, el("div", "screen-who", whoSwitch, more)), pickerBox);
+
+const going = () => Boolean(sharing && page && page.sharing && page.sentTo);
+// "Dave and Eve", or how many when that's shorter.
+const namesOf = (people) => (people.length > 4 ? people.length + " people" : listed(people.map((p) => p.nickname)));
+
+function showWho() {
+  const live = going();
+  const sent = live ? page.sentTo : { channel: false, people: [] };
+  whoSwitch.hidden = sharing;
+  more.hidden = !live;
+  more.textContent = adding ? "Done" : "Send to more people";
+  more.setAttribute("aria-expanded", String(adding));
+  // Shared with nobody yet: the list stays open until someone is sent it.
+  const undecided = sharing && sendTo === undefined;
+  pickerBox.hidden = sharing ? !(undecided || (live && adding)) : audience !== "people";
+  // A private share must not look one click away from the channel.
+  picker.set({ channel: sharing && !sent.channel, send: sharing, quiet: audience === "people", busy: inviting, has: sent.people.map((p) => p.id) });
+  let text;
+  if (live) {
+    text = sent.channel ? "The link is in your channel" + (sent.people.length ? ", and sent to " + namesOf(sent.people) : "") + "."
+      : "Private: only " + namesOf(sent.people) + (sent.people.length === 1 ? " has" : " have") + " been sent the link.";
+  } else if (undecided) text = "Nobody has the link yet. Pick who gets it.";
+  else if (audience === "channel") text = "The bot posts the link in your channel's chat when you start.";
+  else if (picker.picked.size) text = "The bot messages " + namesOf([...picker.picked.values()].map((nickname) => ({ nickname }))) + " the link when you start. Nothing is posted in your channel.";
+  else text = "Pick people below. The bot messages them the link when you start, and posts nothing in your channel.";
+  if (whoText.textContent !== text) whoText.textContent = text;
+}
+setInterval(() => {
+  if (page && !pickerBox.hidden && !inviting && !document.hidden) picker.refresh();
+}, PEOPLE_MS);
+
+// People asked for who didn't get it.
+function missedNote(people) {
+  const got = new Set(page.sentTo ? page.sentTo.people.map((p) => p.id) : []);
+  const missed = [...people].filter(([id]) => !got.has(id)).map(([, name]) => name);
+  return missed.length ? listed(missed) + " didn't get it: they've left, or are in a locked channel." : "";
+}
+
+// From the list while sharing: the first ones sent it, or more.
+async function sendLink(to, people = new Map()) {
+  if (!sharing || inviting) return;
+  if (!page.sharing) {
+    sendTo = to;
+    showWho();
+    return report();
+  }
+  const stream = page.stream.id;
+  inviting = true;
+  showWho();
+  trouble = "";
+  try {
+    const answer = await call("/invite", to ? { stream, to } : { stream });
+    inviting = false;
+    if (!sharing || !page || page.stream.id !== stream) return showWho();
+    if (answer.gone || !answer.page) return ended();
+    page = answer.page;
+    trouble = answer.message || missedNote(people);
+    page.sentTo?.people.forEach((p) => picker.picked.delete(p.id));
+    if (!answer.message) adding = false;
+  } catch {
+    inviting = false;
+    trouble = "Can't reach the bot, so the link wasn't sent. Try again.";
+  }
+  showWho();
+  if (page.sharing) live();
+}
+
 // Whether people can hear it, and a boost for a game that plays quietly. The
 // boost is always there, sharing or not (owner's request).
 const IDLE = "Makes a quiet game louder for people watching. Change it any time.";
@@ -41,11 +183,9 @@ try { boost.value = localStorage.getItem("shareBoost") || "0"; } catch { boost.v
 boost.setAttribute("aria-label", "Boost sound");
 const boostText = el("output");
 // The player and everything that controls it, in one panel.
-const panel = el("div", "card screen-panel", holder,
+const panel = el("div", "card screen-panel", whoBox, qualityRow, holder,
   el("div", "screen-row", status, stopButton),
-  el("div", "screen-row",
-    el("div", "screen-sound", icon("volume-2"), el("div", null, el("strong", null, "Boost sound"), soundText)),
-    el("div", "screen-boost", boost, boostText)));
+  setting("volume-2", "Boost sound", soundText, el("div", "screen-boost", boost, boostText)));
 let loudest = 0; // lately, before the boost
 let heard = 0;   // how many times the frame has said how loud it is
 let latest;      // the last thing it said, which may be before the share counts as started
@@ -81,10 +221,10 @@ function sound(peak) {
 }
 const note = (picture, title, text) => el("div", "card perk-card", el("h3", null, icon(picture), title), el("p", "muted", text));
 const notes = el("section", null, el("h2", null, "How it works"), el("div", "screen-notes",
-  note("monitor-up", "Sharing", "Press the green button, then pick a window or your whole screen. To show something else, press Switch window or tab: the link stays the same. Leave this page open while you share."),
+  note("monitor-up", "Sharing", "Choose who can watch, press the green button, then pick a window or your whole screen. To show something else, press Switch window or tab: the link stays the same. Leave this page open while you share."),
   note("eye", "What people see", "Anything in what you pick can be seen, messages included. One window is safest."),
   note("volume-2", "Sound", "Use Chrome or Edge, and leave the sound option on when you pick a window or tab. Only that app or tab is heard, so don't pick TeamSpeak. The whole screen has no sound, as it would play everyone's voices back to them."),
-  note("shield", "Privacy", "Nobody watching can see your IP address, and you can't see theirs.")));
+  note("shield", "Privacy", "Nobody watching can see your IP address, and you can't see theirs. Anyone who has a link to watch can pass it on.")));
 
 async function call(path, body, keepalive = false) {
   const res = await fetch(API + path, {
@@ -103,6 +243,7 @@ function say(text, kind = "") {
   status.textContent = text;
   status.className = "pic-message " + kind;
   stopButton.hidden = !sharing;
+  showWho();
   if (!sharing) {
     latest = undefined;
     loudest = 0;
@@ -126,14 +267,17 @@ function ready() {
   sharing = false;
   clearInterval(timer);
   viewers.clear();
+  adding = false;
+  sendTo = undefined;
+  trouble = "";
   if (vdo) vdo.close();
-  vdo = shareFrame(page.stream, onEvent);
+  vdo = shareFrame(page.stream, quality, onEvent);
   holder.replaceChildren(vdo.frame);
 }
 
 function live() {
   const n = viewers.size;
-  say("You're sharing. The link is in your channel. " + (n === 0 ? "Nobody is watching yet." : n + (n === 1 ? " person is" : " people are") + " watching."), "good");
+  say("You're sharing. " + (n === 0 ? "Nobody is watching yet." : n + (n === 1 ? " person is" : " people are") + " watching.") + (trouble && " " + trouble), trouble ? "bad" : "good");
 }
 
 function onEvent(action, value, id) {
@@ -141,10 +285,18 @@ function onEvent(action, value, id) {
   if (action === "screen-share-state" && value === true && !sharing) {
     sharing = true;
     vdo.send({ mandemSharing: true }); // shows the button to swap windows
+    vdo.setQuality(quality); // it may have changed since the frame was made
     sendBoost();
     if (latest !== undefined) sound(latest);
-    say("Starting…");
-    report();
+    if (audience === "channel") sendTo = null;
+    else if (picker.picked.size) sendTo = [...picker.picked.keys()];
+    if (sendTo === undefined) {
+      say("You're sharing, but nobody has the link yet. Pick who gets it at the top.", "bad");
+      picker.refresh();
+    } else {
+      say("Starting…");
+      report();
+    }
     timer = setInterval(report, REPORT_MS);
   } else if ((action === "screen-share-state" && value === false) || action === "hungup") {
     if (sharing) stopped("You've stopped sharing.");
@@ -155,26 +307,44 @@ function onEvent(action, value, id) {
   }
 }
 
+// Whoever a private share went to starts out picked for the next one.
+function keepPicked() {
+  if (!page || !page.sentTo || audience !== "people") return;
+  picker.picked.clear();
+  page.sentTo.people.forEach((p) => picker.picked.set(p.id, p.nickname));
+}
+
 // Tells the bot this share is still going. Its answer says if it isn't: the
 // stream has moved on when someone stopped it from TeamSpeak.
 async function report() {
+  if (sendTo === undefined) return; // nobody to send it to yet
   const stream = page.stream.id;
+  const first = !page.sharing;
   try {
-    const answer = await call("/report", { stream, sharing: true });
+    const answer = await call("/report", { stream, sharing: true, quality, ...(sendTo ? { to: sendTo } : {}) });
     if (!sharing || !page || page.stream.id !== stream) return;
     if (answer.gone || !answer.page) return ended();
+    if (answer.page.stream.id !== stream) keepPicked();
     page = answer.page;
     if (answer.message || page.stream.id !== stream) {
       ready();
       say(answer.message || "Your share was stopped from TeamSpeak.", "bad");
-    } else if (page.sharing) live();
+    } else if (page.sharing) {
+      if (first) {
+        if (sendTo) trouble = missedNote([...picker.picked].filter(([id]) => sendTo.includes(id)));
+        page.sentTo?.people.forEach((p) => picker.recent.add(p.id));
+        picker.picked.clear();
+      }
+      live();
+    }
   } catch {
-    if (sharing && !page.sharing) say("Can't reach the bot, so no link has been posted yet. Trying again.", "bad");
+    if (sharing && !page.sharing) say("Can't reach the bot, so the link hasn't been sent yet. Trying again.", "bad");
   }
 }
 
 async function stopped(text) {
   const stream = page.stream.id;
+  keepPicked();
   sharing = false;
   clearInterval(timer);
   if (vdo) vdo.close();
@@ -211,6 +381,7 @@ async function load() {
     fill(root, panel, notes);
     ready();
     say("You're not sharing yet.");
+    if (audience === "people") picker.refresh();
   } catch {
     fill(root, notice("Can't reach the bot right now", "Refresh the page in a minute."));
   }
@@ -223,6 +394,8 @@ window.addEventListener("pagehide", () => {
 window.addEventListener("hashchange", () => {
   if (!TOKEN.test(window.location.hash)) return;
   token = window.location.hash.slice(1);
+  sharing = false;
+  picker.reset();
   load();
 });
 load();

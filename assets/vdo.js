@@ -11,12 +11,17 @@ const COMMON = "relay&cleanoutput&nosettings";
 // most it allows through its relay. Not "scale=100" (always full size): measured,
 // it only spread the same data over more pixels, and very busy scenes stuttered.
 const RATE = 4000;
-// For games: a fast spin changes the whole picture at once, and 1080p in the
-// usual VP8 then smeared and dropped frames. 900p in H264 stayed smooth and
-// clean in the same test, and graphics cards can do the work. "motion" as the
-// content hint is worse: it shrinks the picture to a blur.
-const SIZE = "width=1600&height=900";
-const CODEC = "h264";
+// What the sharer can pick (owner's request); the bot tells people watching which.
+// - Games: a fast spin changes the whole picture at once, and 1080p in the
+//   usual VP8 then smeared and dropped frames. 900p in H264 stayed smooth and
+//   clean in the same test, and graphics cards can do the work. "motion" as the
+//   content hint is worse: it shrinks the picture to a blur.
+// - Videos: 1080p in the usual VP8, which the owner found smoother for YouTube.
+const QUALITY = {
+  games: { width: 1600, height: 900, codec: "&codec=h264" },
+  videos: { width: 1920, height: 1080, codec: "" },
+};
+const qualityOf = (name) => (Object.hasOwn(QUALITY, name) ? QUALITY[name] : QUALITY.games);
 
 // Runs inside the sharer's frame (their "b64js" option, for pages that embed
 // it), before anything is shared:
@@ -28,6 +33,8 @@ const CODEC = "h264";
 //   turned down in its own settings reaches everyone almost silent, however
 //   loud the sharer's headphones are. A limiter keeps the boost from blasting
 //   anyone. The page is told how loud it is ("mandem-sound"; null = no sound).
+// - The size, which the page can change at any time ("mandemSize"): the picture
+//   being shared takes it at once, and so does the next window picked.
 // - A button to swap to another window or tab. It has to be in the frame:
 //   browsers only open the picker for a click in the page that shares.
 function sharerExtras() {
@@ -36,6 +43,8 @@ function sharerExtras() {
   const tell = (value) => window.parent.postMessage({ action: "mandem-sound", value }, "*");
   let boost = 1;
   let gain = null;
+  let size = null;    // what the page last asked for, if it has
+  let picture = null; // the video being shared
   // The same sound through the boost and the limiter, as a track to send.
   const boosted = (sound) => {
     const audio = new AudioContext();
@@ -69,11 +78,13 @@ function sharerExtras() {
     return track;
   };
   media.getDisplayMedia = async (options) => {
-    const wanted = { ...options, systemAudio: "exclude", windowAudio: "window", surfaceSwitching: "include" };
+    const video = size && options && typeof options.video === "object" ? { ...options.video, ...size } : options && options.video;
+    const wanted = { ...options, video, systemAudio: "exclude", windowAudio: "window", surfaceSwitching: "include" };
     const stream = await pick({ ...wanted, audioSelection: "preferred" }).catch((error) => {
       if (error instanceof TypeError) return pick(wanted); // a browser with other words for it
       throw error;
     });
+    picture = stream.getVideoTracks()[0];
     stream.getAudioTracks().forEach((t) => {
       stream.removeTrack(t);
       if (t.label === "System Audio") t.stop();
@@ -101,6 +112,12 @@ function sharerExtras() {
     if (typeof e.data.mandemBoost === "number") {
       boost = Math.min(100, Math.max(1, e.data.mandemBoost));
       if (gain) gain.gain.value = boost;
+    }
+    if (e.data.mandemSize) {
+      const { width, height } = e.data.mandemSize;
+      size = { width: { ideal: width }, height: { ideal: height } };
+      // If the browser won't, the picture just stays the size it was.
+      if (picture && picture.readyState === "live") picture.applyConstraints({ ...size, frameRate: { ideal: 60 } }).catch(() => {});
     }
     if (e.data.mandemSharing) {
       swap.style.display = typeof window.toggleScreenShare === "function" ? "" : "none";
@@ -142,6 +159,10 @@ function vdoFrame(address, allow, title, onEvent) {
     send(message) {
       if (frame.contentWindow) frame.contentWindow.postMessage(message, VDO);
     },
+    // Another address in the same frame, so a full screen stays one and Back isn't filled up.
+    go(to) {
+      if (frame.contentWindow) frame.contentWindow.location.replace(to);
+    },
     // Taking the frame off the page ends its connections, and the capture.
     close() {
       window.removeEventListener("message", listen);
@@ -155,16 +176,37 @@ const usable = (stream) => Boolean(stream) && /^[a-z0-9]{8,64}$/.test(stream.id)
 // The sharer's end. No microphone or camera: TeamSpeak carries the voices. No
 // whole-computer sound either, or everyone would hear themselves back from
 // TeamSpeak; a tab's or a window's own sound still goes.
-export function shareFrame(stream, onEvent) {
+export function shareFrame(stream, quality, onEvent) {
   if (!usable(stream)) throw new Error("That stream makes no sense");
-  return vdoFrame(VDO + "/?push=" + stream.id + "&screenshare&audiodevice=0&systemaudio=exclude&maxviewers=10&outboundvideobitrate=" + RATE + "&" + SIZE + "&" + COMMON + "&b64js=" + EXTRAS + "#p=" + stream.password,
+  const { width, height } = qualityOf(quality);
+  const vdo = vdoFrame(VDO + "/?push=" + stream.id + "&screenshare&audiodevice=0&systemaudio=exclude&maxviewers=10&outboundvideobitrate=" + RATE + "&width=" + width + "&height=" + height + "&" + COMMON + "&b64js=" + EXTRAS + "#p=" + stream.password,
     "display-capture; autoplay", "Pick what to share", onEvent);
+  return {
+    ...vdo,
+    setQuality(name) {
+      const to = qualityOf(name);
+      vdo.send({ mandemSize: { width: to.width, height: to.height } });
+    },
+  };
 }
 
-export function watchFrame(stream, name, onEvent) {
+export function watchFrame(stream, name, quality, onEvent) {
   if (!usable(stream)) throw new Error("That stream makes no sense");
   // The picture is sent at the size of the player. Without "dpr" that ignores
   // Windows display scaling (125%, 150%), and arrives too small and blurry.
   const dpr = Math.max(1, window.devicePixelRatio || 1);
-  return vdoFrame(VDO + "/?view=" + stream.id + "&videobitrate=" + RATE + "&codec=" + CODEC + "&dpr=" + dpr + "&" + COMMON + "#p=" + stream.password, "autoplay; fullscreen", name + "'s screen", onEvent);
+  const address = (picked) => VDO + "/?view=" + stream.id + "&videobitrate=" + RATE + qualityOf(picked).codec + "&dpr=" + dpr + "&" + COMMON + "#p=" + stream.password;
+  const vdo = vdoFrame(address(quality), "autoplay; fullscreen", name + "'s screen", onEvent);
+  let leaving = null;
+  return {
+    ...vdo,
+    // The viewer asks for the kind of video, so a change means connecting
+    // again. Hanging up first: otherwise the old connection lingers, counted
+    // as one more person and taking one of the 10 places.
+    setQuality(picked) {
+      vdo.send({ close: true });
+      clearTimeout(leaving);
+      leaving = setTimeout(() => vdo.go(address(picked)), 500);
+    },
+  };
 }

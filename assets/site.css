@@ -1852,7 +1852,7 @@ div.hero-lemon { position: relative; }
 }
 .pic-remove:hover:not(:disabled) { background: var(--red-solid); }
 .pic-choices { display: grid; gap: 1rem; }
-.pic-choices[hidden], .pic-search[hidden], .pic-message[hidden], .pic-foot[hidden], .pic-quiet[hidden] { display: none; }
+.pic-choices[hidden], .pic-search[hidden], .pic-message[hidden], .pic-foot[hidden], .pic-quiet[hidden], .pic-post[hidden], .pic-or[hidden], .pic-go[hidden] { display: none; }
 
 .pic-post { display: grid; gap: 0.1rem; width: 100%; padding: 0.8rem 1.1rem; border: 1px solid var(--orange); background: var(--orange); color: var(--on-orange); text-align: left; overflow-wrap: anywhere; }
 .pic-post strong { font-size: 1.1rem; font-weight: 600; }
@@ -1964,6 +1964,13 @@ div.hero-lemon { position: relative; }
 .screen-sound .icon { width: 1.4rem; height: 1.4rem; margin-top: 0.1rem; color: var(--orange); }
 .screen-sound strong { display: block; }
 .screen-sound .muted { font-size: 0.95rem; }
+.screen-row .version-switch { margin: 0; }
+.screen-row .version-switch button { min-width: 7rem; padding: 0.55rem 1.1rem; }
+.screen-panel > :first-child > .screen-row { border-top: 0; }
+.screen-panel .vdo-holder { border-top: 1px solid var(--border); }
+.screen-people { padding: 0 1.5rem 1.2rem; }
+.screen-people[hidden] { display: none; }
+.screen-people .pic-message { margin: 0; text-align: left; }
 .screen-boost { display: flex; align-items: center; gap: 0.9rem; }
 .screen-boost input { width: 14rem; max-width: 60vw; accent-color: var(--orange); cursor: pointer; }
 .screen-boost output { min-width: 3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
