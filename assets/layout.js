@@ -8,6 +8,7 @@ import { el, icon, link } from "./ui.js";
 import "./copy.js";
 import "./konami.js";
 import { showLiveAlert } from "./live-alert.js";
+import { startHideAndSeek } from "./john.js";
 
 const PAGES = [
   { id: "home", href: "/", label: "Home" },
@@ -103,3 +104,5 @@ if (footer) {
     )
   );
 }
+
+startHideAndSeek(); // last: he hides behind the navbar and footer

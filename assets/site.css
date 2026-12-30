@@ -1357,6 +1357,129 @@ a.contact-link:hover { color: var(--text); background: var(--bg-hover); }
   .lemon-banner { animation: none; }
 }
 
+/* Easter egg: hide and seek with John Lemon (assets/john.js) */
+.john-home, .john-peek {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+div.hero-lemon { position: relative; }
+.hero-lemon img { display: block; width: 100%; height: auto; }
+.john-home { width: 100%; transition: transform 0.2s; }
+.john-home:hover { transform: rotate(4deg); }
+.john-home:active { transform: scale(0.96, 0.92); }
+
+.john-says {
+  position: absolute;
+  right: 0;
+  bottom: 97%;
+  width: max-content;
+  padding: 0.5rem 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #16181d;
+  background: #fff;
+  border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 6px 24px var(--shadow);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.talking .john-says { opacity: 1; }
+
+/* His empty space while he's away */
+.away > img { filter: grayscale(1); opacity: 0.13; }
+
+.john-sign {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 0.35rem;
+  width: 82%;
+  padding: 1rem;
+  text-align: center;
+  line-height: 1.35;
+  color: #16181d;
+  background: #ffd166;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px var(--shadow);
+  transform: translate(-50%, -50%) rotate(-4deg);
+}
+
+.john-sign strong { font-size: 2.4rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.john-sign span { font-size: 0.98rem; font-weight: 600; text-wrap: balance; }
+
+/* Takes no room on the page; he sticks up out of it. */
+.john-hides { position: relative; width: 100%; height: 0; }
+
+.john-peek {
+  position: absolute;
+  right: 18%;
+  bottom: 0;
+  width: 5.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+}
+
+.john-peek img { display: block; width: 5.5rem; height: 5.5rem; max-width: none; animation: john-peeks 5s ease-in-out infinite; }
+.john-peek.hanging { top: 0; bottom: auto; transform: rotate(180deg); }
+.site-nav .john-hides { position: absolute; top: 100%; left: 0; }
+
+/* Mostly up, with a quick duck. Clicking works either way. */
+@keyframes john-peeks {
+  0%, 62%, 100% { transform: none; }
+  72%, 82% { transform: translateY(40%); }
+}
+
+.john-track { position: fixed; inset: 0; z-index: 65; overflow: hidden; pointer-events: none; }
+.john-runner { position: absolute; top: 0; left: 0; }
+.john-runner img { display: block; width: 100%; max-width: none; transform: rotate(12deg); }
+.john-runner.leftward img { transform: scaleX(-1) rotate(12deg); }
+
+.john-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 70;
+  display: grid;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 0.85rem 1.3rem;
+  text-align: center;
+  line-height: 1.4;
+  text-wrap: balance;
+  color: #16181d;
+  background: #ffd166;
+  border-radius: 14px;
+  box-shadow: 0 10px 36px var(--shadow);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.john-toast:empty { display: none; }
+.john-toast strong { font-size: 1.15rem; font-weight: 800; }
+
+@media (max-width: 640px) {
+  .john-says { right: auto; bottom: auto; left: 100%; top: 0.75rem; max-width: calc(100vw - 11.5rem); border-radius: 14px 14px 14px 4px; }
+  .hero-lemon.away { width: 100%; margin-left: 0; }
+  .away > img { width: 8.5rem; }
+  .john-sign { left: 0; width: max-content; max-width: 100%; transform: translateY(-50%) rotate(-2deg); }
+  .john-peek { right: 11%; width: 4.4rem; height: 2.8rem; }
+  .john-peek img { width: 4.4rem; height: 4.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .john-peek img { animation: none; }
+  .john-home, .john-home:hover, .john-home:active { transform: none; transition: none; }
+}
+
 /* ---- Uno page (uno.html, assets/uno.js) ----
    Card colours are mid shades that read on both themes; each card also
    prints its colour's name, so colour never carries meaning alone. */
