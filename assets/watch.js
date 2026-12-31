@@ -11,6 +11,7 @@ const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke
 const CHECK_MS = 15000;
 const SLOW_MS = 20000;
 const IDLE_MS = 3000;
+const PICTURE_MS = 3000;
 const root = document.getElementById("watch");
 const title = document.getElementById("watchTitle");
 const lead = document.getElementById("watchLead");
@@ -19,8 +20,13 @@ let share = null;  // what the bot says about it
 let vdo = null;
 let timer = null;
 let slow = null;
+let arriving = null; // set once the new video has arrived but may not show yet
 const waiting = el("p", "pic-message");
 waiting.setAttribute("role", "status");
+// Covers the frame while it connects: a change of quality hangs up first, and
+// VDO.Ninja then shows a waving hand and a Refresh button.
+const buffering = el("div", "watch-buffering", el("span", "watch-spinner"));
+buffering.setAttribute("aria-hidden", "true"); // "waiting" says it in words
 
 async function ask() {
   const id = window.location.hash.slice(1);
@@ -34,6 +40,7 @@ async function ask() {
 function close() {
   clearInterval(timer);
   clearTimeout(slow);
+  clearTimeout(arriving);
   if (vdo) vdo.close();
   vdo = null;
 }
@@ -163,10 +170,19 @@ function fullScreen(holder) {
 
 function connecting(text) {
   waiting.textContent = text;
+  buffering.hidden = false;
+  clearTimeout(arriving);
+  arriving = null;
   clearTimeout(slow);
   slow = setTimeout(() => {
     waiting.textContent = "Still connecting. If nothing shows, refresh the page; it may also be full (10 people at most).";
   }, SLOW_MS);
+}
+
+function showPicture() {
+  clearTimeout(arriving);
+  arriving = null;
+  buffering.hidden = true;
 }
 
 function watch() {
@@ -176,12 +192,17 @@ function watch() {
     if (action === "new-video-track-added") {
       clearTimeout(slow);
       waiting.textContent = "";
+      // Its shape is known as the first picture shows. In case that's never said, don't hide it for long.
+      clearTimeout(arriving);
+      arriving = setTimeout(showPicture, PICTURE_MS);
+    } else if (action === "aspect-ratio") {
+      if (arriving) showPicture(); // not one from the connection being closed
     } else if ((action === "remote-screenshare-state" || action === "view-connection") && value === false) check();
   });
   const { frame } = vdo;
   connecting("Connecting…");
   timer = setInterval(check, CHECK_MS);
-  const holder = el("div", "vdo-holder", frame);
+  const holder = el("div", "vdo-holder", frame, buffering); // before the exit button, which stays on top
   const player = el("div", "watch-player", holder);
   fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, fullScreen(holder))), player);
   resizable(player, frame);
