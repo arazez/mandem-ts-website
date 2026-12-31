@@ -1953,6 +1953,13 @@ div.hero-lemon { position: relative; }
   .watch-grip { display: none; }
   .watch-player.sized { width: auto; margin-left: 0; transform: none; }
 }
+/* Full screen: the exit button hides while the mouse is still (watch.js). */
+.watch-exit { display: none; }
+.vdo-holder:fullscreen { border: 0; border-radius: 0; }
+.vdo-holder:fullscreen .vdo-frame { pointer-events: none; }
+.vdo-holder:fullscreen .watch-exit { display: inline-flex; align-items: center; gap: 0.5rem; position: absolute; top: 1rem; right: 1rem; padding: 0.5rem 1.2rem; background: var(--bg-card); transition: opacity 0.2s; }
+.vdo-holder.idle:fullscreen { cursor: none; }
+.vdo-holder.idle:fullscreen .watch-exit:not(:hover, :focus-visible) { opacity: 0; pointer-events: none; }
 /* The sharer's player and its controls are one panel; the notes sit apart below. */
 .screen-panel { padding: 0; overflow: hidden; margin-bottom: 3.5rem; }
 .screen-panel .vdo-holder { border: 0; border-radius: 0; background: var(--bg-card); }

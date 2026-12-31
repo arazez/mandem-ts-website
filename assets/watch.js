@@ -3,13 +3,14 @@
 // (vdo.js). The name is inserted as text, never HTML.
 // Watching starts on a click, because browsers allow sound only after one.
 // Local testing: ?api=http://localhost:39365/gunsmoke-bot/screen (see pic.js).
-import { el, fill, notice, queryParam } from "./ui.js";
+import { el, fill, icon, notice, queryParam } from "./ui.js";
 import { formatUkMoment } from "./time.js";
 import { watchFrame } from "./vdo.js";
 
 const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/screen") + "/api/watch";
 const CHECK_MS = 15000;
 const SLOW_MS = 20000;
+const IDLE_MS = 3000;
 const root = document.getElementById("watch");
 const title = document.getElementById("watchTitle");
 const lead = document.getElementById("watchLead");
@@ -138,6 +139,28 @@ function resizable(player, frame) {
   if (saved("screenSize")) size((saved("screenSize") / 100) * room());
 }
 
+// The box around the frame goes full screen, not the frame itself, so there can
+// be a button on top of the picture to leave. It hides, with the mouse pointer,
+// until the mouse moves or the screen is tapped. In full screen the frame
+// doesn't take the mouse (site.css), or the page wouldn't know it moved.
+function fullScreen(holder) {
+  const enter = el("button", "btn", "Full screen");
+  enter.type = "button";
+  enter.addEventListener("click", () => holder.requestFullscreen().catch(() => {}));
+  const exit = el("button", "btn watch-exit", icon("x"), "Exit full screen");
+  exit.type = "button";
+  exit.addEventListener("click", () => document.exitFullscreen().catch(() => {}));
+  holder.append(exit);
+  let idle = null;
+  const wake = () => {
+    holder.classList.remove("idle");
+    clearTimeout(idle);
+    idle = setTimeout(() => holder.classList.add("idle"), IDLE_MS);
+  };
+  ["fullscreenchange", "pointermove", "pointerdown"].forEach((event) => holder.addEventListener(event, wake));
+  return enter;
+}
+
 function connecting(text) {
   waiting.textContent = text;
   clearTimeout(slow);
@@ -147,8 +170,6 @@ function connecting(text) {
 }
 
 function watch() {
-  const wide = el("button", "btn", "Full screen");
-  wide.type = "button";
   const sound = soundControls();
   vdo = watchFrame(share.stream, share.nickname, share.quality, (action, value) => {
     if (/track-added$/.test(action)) sound.apply();
@@ -158,11 +179,11 @@ function watch() {
     } else if ((action === "remote-screenshare-state" || action === "view-connection") && value === false) check();
   });
   const { frame } = vdo;
-  wide.addEventListener("click", () => frame.requestFullscreen().catch(() => {}));
   connecting("Connecting…");
   timer = setInterval(check, CHECK_MS);
-  const player = el("div", "watch-player", el("div", "vdo-holder", frame));
-  fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, wide)), player);
+  const holder = el("div", "vdo-holder", frame);
+  const player = el("div", "watch-player", holder);
+  fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, fullScreen(holder))), player);
   resizable(player, frame);
 }
 
