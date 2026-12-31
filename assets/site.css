@@ -1956,7 +1956,8 @@ div.hero-lemon { position: relative; }
 /* Over the picture while it connects (watch.js). */
 .watch-player .vdo-holder:not(:fullscreen) { position: relative; }
 .watch-buffering { position: absolute; inset: 0; display: grid; place-items: center; background: #000; }
-.watch-buffering[hidden] { display: none; }
+.watch-buffering[hidden], .watch-buffering > [hidden] { display: none; }
+.watch-paused { margin: 0; padding: 1rem; color: #fff; font-size: 1.15rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
 .watch-spinner { width: 2.75rem; height: 2.75rem; border: 4px solid rgba(255, 255, 255, 0.18); border-top-color: #ff7a1a; border-radius: 50%; animation: watch-spin 0.9s linear infinite; }
 @keyframes watch-spin { to { transform: rotate(360deg); } }
 /* Slower rather than still: a still ring looks stuck. */
@@ -1975,6 +1976,7 @@ div.hero-lemon { position: relative; }
 .screen-row .pic-message { flex: 1 1 18rem; margin: 0; text-align: left; }
 .screen-row .btn { padding: 0.5rem 1.2rem; }
 .screen-row .btn[hidden] { display: none; }
+.screen-ends { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .screen-sound { display: flex; flex: 1 1 22rem; align-items: flex-start; gap: 0.8rem; }
 .screen-sound .icon { width: 1.4rem; height: 1.4rem; margin-top: 0.1rem; color: var(--orange); }
 .screen-sound strong { display: block; }

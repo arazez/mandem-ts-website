@@ -1,6 +1,8 @@
 // Watching someone's shared screen (!screenshare): mandem.arazez.com/watch#<id>.
 // The bot says whose it is and which stream; VDO.Ninja's frame shows it
 // (vdo.js). The name is inserted as text, never HTML.
+// While the sharer's picture is off, the bot gives no stream: this page waits,
+// and shows it again by itself when it's back.
 // Watching starts on a click, because browsers allow sound only after one.
 // Local testing: ?api=http://localhost:39365/gunsmoke-bot/screen (see pic.js).
 import { el, fill, icon, notice, queryParam } from "./ui.js";
@@ -8,7 +10,8 @@ import { formatUkMoment } from "./time.js";
 import { watchFrame } from "./vdo.js";
 
 const API = (queryParam("api") || "https://breakfastchief.baron.usbx.me/gunsmoke-bot/screen") + "/api/watch";
-const CHECK_MS = 15000;
+const CHECK_MS = 5000; // how soon people see that it stopped
+const PAUSED_MS = 3000; // while waiting for the picture to come back
 const SLOW_MS = 20000;
 const IDLE_MS = 3000;
 const PICTURE_MS = 3000;
@@ -17,7 +20,8 @@ const title = document.getElementById("watchTitle");
 const lead = document.getElementById("watchLead");
 
 let share = null;  // what the bot says about it
-let vdo = null;
+let vdo = null;     // the frame, while there's a picture
+let player = null;  // what's on the page once they press Watch: { holder, sound }
 let timer = null;
 let slow = null;
 let arriving = null; // set once the new video has arrived but may not show yet
@@ -25,7 +29,11 @@ const waiting = el("p", "pic-message");
 waiting.setAttribute("role", "status");
 // Covers the frame while it connects: a change of quality hangs up first, and
 // VDO.Ninja then shows a waving hand and a Refresh button.
-const buffering = el("div", "watch-buffering", el("span", "watch-spinner"));
+// It also covers the empty player while the share is paused, and says so there,
+// because in full screen nothing else can.
+const spinner = el("span", "watch-spinner");
+const pausedText = el("p", "watch-paused");
+const buffering = el("div", "watch-buffering", spinner, pausedText);
 buffering.setAttribute("aria-hidden", "true"); // "waiting" says it in words
 
 async function ask() {
@@ -37,12 +45,18 @@ async function ask() {
   return res.json();
 }
 
-function close() {
-  clearInterval(timer);
+function unplug() {
   clearTimeout(slow);
   clearTimeout(arriving);
+  arriving = null;
   if (vdo) vdo.close();
   vdo = null;
+}
+
+function close() {
+  clearTimeout(timer);
+  unplug();
+  player = null;
 }
 
 function over() {
@@ -55,17 +69,38 @@ function over() {
 }
 
 async function check() {
+  const on = player;
   try {
     const now = await ask();
-    if (!share) return;
+    if (!share || player !== on) return;
     if (!now) return over();
-    if (vdo && now.quality !== share.quality) {
-      share = now;
+    const before = share;
+    share = now;
+    if (!player) return;
+    if (!now.stream) {
+      if (before.stream) pause();
+    } else if (!vdo || !before.stream || now.stream.id !== before.stream.id) {
+      connect("Connecting…"); // it's back, or it stopped and came back between two checks
+    } else if (now.quality !== before.quality) {
       connecting("The picture quality is changing…");
-      vdo.setQuality(share.quality);
+      vdo.setQuality(now.quality);
     }
   } catch { /* the bot is away for a moment: the picture doesn't need it */ }
 }
+
+// The next check, sooner while paused. One at a time, however often it's asked for.
+function checkIn(ms) {
+  clearTimeout(timer);
+  const on = player;
+  timer = setTimeout(async () => {
+    await check();
+    if (player && player === on) checkIn(share.stream ? CHECK_MS : PAUSED_MS);
+  }, ms);
+}
+// Browsers slow the checks down in a tab nobody is looking at.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && player) checkIn(0);
+});
 
 const saved = (key) => {
   try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; /* storage blocked */ }
@@ -104,7 +139,7 @@ function soundControls() {
 // Drag any corner to make the player bigger or smaller; double-click one for
 // the usual size. It's centred, so the width grows by twice what a corner
 // moves. The size is kept as a share of the browser window's width.
-function resizable(player, frame) {
+function resizable(player, holder) {
   const room = () => window.innerWidth - 40; // 100vw - 2.5rem, as in site.css
   const size = (width) => {
     const percent = Math.min(100, Math.max((320 / room()) * 100, (width / room()) * 100));
@@ -123,7 +158,7 @@ function resizable(player, frame) {
       e.preventDefault();
       grip.setPointerCapture(e.pointerId);
       from = { x: e.clientX, y: e.clientY, width: player.offsetWidth };
-      frame.style.pointerEvents = "none"; // or the frame takes the mouse
+      holder.style.pointerEvents = "none"; // or the frame takes the mouse
     });
     grip.addEventListener("pointermove", (e) => {
       if (!from) return;
@@ -133,7 +168,7 @@ function resizable(player, frame) {
     });
     const done = () => {
       from = null;
-      frame.style.pointerEvents = "";
+      holder.style.pointerEvents = "";
     };
     grip.addEventListener("pointerup", done);
     grip.addEventListener("pointercancel", done);
@@ -170,7 +205,7 @@ function fullScreen(holder) {
 
 function connecting(text) {
   waiting.textContent = text;
-  buffering.hidden = false;
+  cover("");
   clearTimeout(arriving);
   arriving = null;
   clearTimeout(slow);
@@ -179,14 +214,31 @@ function connecting(text) {
   }, SLOW_MS);
 }
 
+// Over the player: a spinner, or the words given.
+function cover(text) {
+  buffering.hidden = false;
+  spinner.hidden = Boolean(text);
+  pausedText.hidden = !text;
+  pausedText.textContent = text;
+}
+
+function pause() {
+  unplug();
+  waiting.textContent = share.nickname + "'s screen is paused.";
+  cover(share.nickname + "'s screen is paused. It'll come back here by itself.");
+}
+
 function showPicture() {
   clearTimeout(arriving);
   arriving = null;
   buffering.hidden = true;
 }
 
-function watch() {
-  const sound = soundControls();
+// A frame on the share's stream as it is now, in the same player, so a full
+// screen stays one.
+function connect(text) {
+  unplug();
+  const { holder, sound } = player;
   vdo = watchFrame(share.stream, share.nickname, share.quality, (action, value) => {
     if (/track-added$/.test(action)) sound.apply();
     if (action === "new-video-track-added") {
@@ -197,15 +249,24 @@ function watch() {
       arriving = setTimeout(showPicture, PICTURE_MS);
     } else if (action === "aspect-ratio") {
       if (arriving) showPicture(); // not one from the connection being closed
-    } else if ((action === "remote-screenshare-state" || action === "view-connection") && value === false) check();
+    } else if ((action === "remote-screenshare-state" || action === "view-connection") && value === false) {
+      checkIn(1000); // the bot may hear of it a moment after us
+    }
   });
-  const { frame } = vdo;
-  connecting("Connecting…");
-  timer = setInterval(check, CHECK_MS);
-  const holder = el("div", "vdo-holder", frame, buffering); // before the exit button, which stays on top
-  const player = el("div", "watch-player", holder);
-  fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, fullScreen(holder))), player);
-  resizable(player, frame);
+  holder.prepend(vdo.frame); // under the cover and the exit button
+  connecting(text);
+}
+
+function watch() {
+  const sound = soundControls();
+  const holder = el("div", "vdo-holder", buffering); // before the exit button, which stays on top
+  const box = el("div", "watch-player", holder);
+  player = { holder, sound };
+  fill(root, el("div", "screen-bar", waiting, el("div", "watch-controls", sound.mute, sound.volume, fullScreen(holder))), box);
+  resizable(box, holder);
+  if (share.stream) connect("Connecting…");
+  else pause();
+  checkIn(share.stream ? CHECK_MS : 0);
 }
 
 async function load() {
