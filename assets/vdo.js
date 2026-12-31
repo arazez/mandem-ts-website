@@ -12,13 +12,15 @@ const COMMON = "relay&cleanoutput&nosettings";
 // it only spread the same data over more pixels, and very busy scenes stuttered.
 const RATE = 4000;
 // What the sharer can pick (owner's request); the bot tells people watching which.
-// - Games: a fast spin changes the whole picture at once, and 1080p in the
-//   usual VP8 then smeared and dropped frames. 900p in H264 stayed smooth and
-//   clean in the same test, and graphics cards can do the work. "motion" as the
-//   content hint is worse: it shrinks the picture to a blur.
+// - Games: a fast spin changes the whole picture at once, and when too little
+//   gets through the relay, frames are dropped. Measured in fast turns, in H264:
+//   at 3000 kilobits 900p fell to 38 frames a second and 720p kept 59; at 2000,
+//   20 (with freezes) and 33. H265 kept 59 at 720p even at 2000, so it's asked
+//   for first; H264 is used if either computer can't. "motion" as the content
+//   hint is worse: it shrinks the picture to a blur.
 // - Videos: 1080p in the usual VP8, which the owner found smoother for YouTube.
 const QUALITY = {
-  games: { width: 1600, height: 900, codec: "&codec=h264" },
+  games: { width: 1280, height: 720, codec: "&codec=h265,h264" },
   videos: { width: 1920, height: 1080, codec: "" },
 };
 const qualityOf = (name) => (Object.hasOwn(QUALITY, name) ? QUALITY[name] : QUALITY.games);

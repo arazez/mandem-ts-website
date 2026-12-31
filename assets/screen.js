@@ -61,7 +61,7 @@ const setting = (picture, title, text, control) => el("div", "screen-row",
 
 // What the picture is tuned for (vdo.js). It can change while sharing.
 const QUALITY_TEXT = {
-  games: "Smooth when the picture moves fast, at 900p.",
+  games: "Smooth when the picture moves fast, at 720p.",
   videos: "Sharper, at 1080p. Best for YouTube and films.",
 };
 let quality = remembered("shareQuality", ["games", "videos"]);
